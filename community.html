@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venus — Community</title>
+  <style>
+    :root {
+      --bg-color: #111116;
+      --bg-glow: radial-gradient(circle at 50% -10%, rgba(139, 92, 246, 0.22), transparent 55%);
+      --card-bg: #181820;
+      --card-hover: #1f1f29;
+      --border-color: #282834;
+      --border-hover: #5b4694;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --accent-bar: #8b5cf6;
+      --badge-bg: rgba(139, 92, 246, 0.16);
+      --badge-text: #c4b5fd;
+      --wip-bg: rgba(245, 158, 11, 0.12);
+      --wip-border: rgba(245, 158, 11, 0.3);
+      --wip-text: #fbbf24;
+      --dashed-border: #3f3f52;
+      --divider: rgba(255, 255, 255, 0.07);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f3f5f8;
+      --bg-glow: none;
+      --card-bg: #e7ecf2;
+      --card-hover: #dde4ed;
+      --border-color: #cfd8e3;
+      --border-hover: #3b82f6;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --accent-bar: #2563eb;
+      --badge-bg: rgba(37, 99, 235, 0.12);
+      --badge-text: #1d4ed8;
+      --wip-bg: rgba(217, 119, 6, 0.1);
+      --wip-border: rgba(217, 119, 6, 0.3);
+      --wip-text: #b45309;
+      --dashed-border: #60a5fa;
+      --divider: rgba(17, 24, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-color);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-btn,
+    .theme-btn {
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover,
+    .theme-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--card-hover);
+    }
+
+    /* Subtle Work-in-Progress Notice */
+    .wip-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--wip-bg);
+      border: 1px solid var(--wip-border);
+      color: var(--wip-text);
+      padding: 0.7rem 1rem;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 2.25rem;
+    }
+
+    .wip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .hero {
+      margin-bottom: 2.75rem;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 540px;
+    }
+
+    .section {
+      margin-bottom: 2.75rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 1.15rem;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 1.15em;
+      background-color: var(--accent-bar);
+      border-radius: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background-color: var(--card-hover);
+      border-color: var(--border-hover);
+    }
+
+    .card.dashed {
+      border-style: dashed;
+      border-color: var(--dashed-border);
+      opacity: 0.78;
+    }
+
+    .card.dashed:hover {
+      opacity: 0.95;
+      transform: none;
+      border-color: var(--dashed-border);
+      background-color: var(--card-bg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .app-icon {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .card-info p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .tag.wip {
+      background: var(--wip-bg);
+      color: var(--wip-text);
+    }
+
+    .card-footer {
+      margin-top: 1.05rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--divider);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .card:hover .card-footer {
+      color: var(--text-primary);
+    }
+
+    .card.dashed:hover .card-footer {
+      color: var(--text-secondary);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <a href="index.html" class="brand">
+        <div class="brand-icon">V</div>
+        <span>Venus</span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="nav-btn">&larr; Home</a>
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☀️ Light Mode</button>
+      </div>
+    </header>
+
+    <div class="wip-banner">
+      <span class="wip-dot"></span>
+      <span>Early preview — the Discord is open, and more community features are still being wired up.</span>
+    </div>
+
+    <section class="hero">
+      <h1>Venus Community</h1>
+      <p>The main hangout spot while the rest of Venus is being put together.</p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Spaces</h2>
+      <div class="grid">
+
+        <!-- Finished / Active Card -->
+        <a href="https://discord.gg/pTSVbqVk" target="_blank" rel="noopener" class="card">
+          <div class="card-top">
+            <div class="app-icon" style="background-color: #5865F2;">V</div>
+            <div class="card-info">
+              <h3>Venus Discord <span class="tag">Open</span></h3>
+              <p>Main server for chatting, voice calls, announcements, and hanging out.</p>
+            </div>
+          </div>
+          <div class="card-footer">Join Server &rarr;</div>
+        </a>
+
+        <!-- WIP Dashed Card -->
+        <div class="card dashed">
+          <div class="card-top">
+            <div class="app-icon" style="background-color: #3f3f46;">V</div>
+            <div class="card-info">
+              <h3>Rules &amp; Info <span class="tag wip">WIP</span></h3>
+              <p>Guidelines, roles breakdown, and server info page—currently being written.</p>
+            </div>
+          </div>
+          <div class="card-footer">In Progress</div>
+        </div>
+
+        <!-- Coming Soon Dashed Card -->
+        <div class="card dashed">
+          <div class="card-top">
+            <div class="app-icon" style="background-color: #3f3f46;">M</div>
+            <div class="card-info">
+              <h3>More Coming Soon!</h3>
+              <p>Extra community spaces and web tools will land here once they're ready.</p>
+            </div>
+          </div>
+          <div class="card-footer">Planned</div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      &copy; 2026 Venus
+    </footer>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    const savedTheme = localStorage.getItem('venus-theme') || 'dark';
+    setTheme(savedTheme);
+
+    toggleBtn.addEventListener('click', () => {
+      const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(nextTheme);
+    });
+
+    function setTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      localStorage.setItem('venus-theme', theme);
+      toggleBtn.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+  </script>
+
+</body>
+</html>
