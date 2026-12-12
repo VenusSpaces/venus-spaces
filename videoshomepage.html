@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venus Videos — Venus Spaces</title>
+  <style>
+    :root {
+      --bg: #0c0711;
+      --surface: #170e22;
+      --surface-hover: #211431;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f6f2fc;
+      --muted: #b6aac9;
+      --accent-1: #ff4fd8;
+      --accent-2: #8b5cf6;
+      --danger: #ff6b8b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 79, 216, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.18), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(12, 7, 17, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 79, 216, 0.28);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 79, 216, 0.14);
+      color: #ff9be9;
+      border: 1px solid rgba(255, 79, 216, 0.3);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .auth-area {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .user-pill {
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #efe4ff;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      flex: 1;
+    }
+
+    .hero {
+      padding: 1.75rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 79, 216, 0.12), rgba(139, 92, 246, 0.12) 55%, rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .hero-top {
+      font-size: 0.8rem;
+      color: #e6b8ff;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.35rem);
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff, #f3b5ff, #b5d8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 65ch;
+      font-size: 0.98rem;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 79, 216, 0.12);
+      border: 1px solid rgba(255, 79, 216, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      color: #ff9be9;
+    }
+
+    .empty-state h2 {
+      font-size: 1.15rem;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 46ch;
+    }
+
+    dialog {
+      margin: auto;
+      width: min(440px, 94vw);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog::backdrop {
+      background: rgba(5, 3, 8, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      font-size: 1.05rem;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: rgba(12, 7, 17, 0.6);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 0.4rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .field label {
+      color: var(--muted);
+    }
+
+    .field input {
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #100918;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      color: #e6b8ff;
+      min-height: 1.2em;
+    }
+
+    .status-msg.error {
+      color: var(--danger);
+    }
+
+    .config-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    footer {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: #e6b8ff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="https://venus-spaces.online/">
+        <span class="brand-badge">V</span>
+        <span>Venus Spaces</span>
+        <span class="brand-tag">Videos</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="https://venus-spaces.online/">Home</a>
+          <a href="mailto:contact@venus-spaces.online">Contact</a>
+        </nav>
+
+        <div class="auth-area" id="authArea">
+          <button class="btn btn-primary" id="openAuthBtn" type="button">Log in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-top">Venus Spaces • Video Hub</div>
+      <h1>Venus Videos</h1>
+      <p>
+        Official video hub for Venus Spaces. First horizontal uploads will appear here once published.
+      </p>
+    </section>
+
+    <section class="empty-state" aria-live="polite">
+      <div class="empty-icon">▶</div>
+      <h2>No videos published yet</h2>
+      <p id="emptySubtext">
+        There are no videos up right now. Check back soon for the first release from Venus Videos.
+      </p>
+    </section>
+  </main>
+
+  <dialog id="authDialog">
+    <div class="modal-head">
+      <h2 id="authModalTitle">Venus Spaces Account</h2>
+      <button class="close-btn" id="closeAuthBtn" type="button">Close</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="loginTab" type="button" role="tab">Sign In</button>
+        <button class="tab-btn" id="signupTab" type="button" role="tab">Create Account</button>
+      </div>
+
+      <form id="authForm" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div class="field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" required autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" required autocomplete="current-password" placeholder="At least 6 characters" />
+        </div>
+        <button class="btn btn-primary" id="submitAuthBtn" type="submit">Sign In</button>
+        <div class="status-msg" id="authStatus" aria-live="polite"></div>
+      </form>
+
+      <div class="config-note" id="configHint" hidden>
+        <strong>Setup needed:</strong> Replace <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in the script at the bottom of <code>videoshomepage.html</code> with your Supabase project credentials to enable real sign-in.
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <span>© 2026 Venus Spaces (<a href="https://venus-spaces.online/">venus-spaces.online</a>)</span>
+    <span>Questions or inquiries? <a href="mailto:contact@venus-spaces.online">contact@venus-spaces.online</a></span>
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // Replace these two values with your Supabase project URL and publishable/anon key
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const isConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_SUPABASE_URL") &&
+      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+    const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const authArea = document.getElementById("authArea");
+    const authDialog = document.getElementById("authDialog");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const authForm = document.getElementById("authForm");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const submitAuthBtn = document.getElementById("submitAuthBtn");
+    const authStatus = document.getElementById("authStatus");
+    const configHint = document.getElementById("configHint");
+    const emptySubtext = document.getElementById("emptySubtext");
+
+    let mode = "login"; // "login" | "signup"
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isLogin = mode === "login";
+      loginTab.classList.toggle("active", isLogin);
+      signupTab.classList.toggle("active", !isLogin);
+      submitAuthBtn.textContent = isLogin ? "Sign In" : "Create Account";
+      passwordInput.autocomplete = isLogin ? "current-password" : "new-password";
+      authStatus.textContent = "";
+      authStatus.classList.remove("error");
+    }
+
+    function renderLoggedOutUI() {
+      authArea.innerHTML = `<button class="btn btn-primary" id="openAuthBtn" type="button">Log in</button>`;
+      document.getElementById("openAuthBtn").addEventListener("click", () => {
+        if (!isConfigured) configHint.hidden = false;
+        authStatus.textContent = "";
+        authStatus.classList.remove("error");
+        authDialog.showModal();
+      });
+      emptySubtext.textContent =
+        "There are no videos up right now. Check back soon for the first release from Venus Videos.";
+    }
+
+    function renderLoggedInUI(user) {
+      const label = user.email || "Member";
+      authArea.innerHTML = `
+        <span class="user-pill" title="${label}">${label}</span>
+        <button class="btn" id="signOutBtn" type="button">Log out</button>
+      `;
+      document.getElementById("signOutBtn").addEventListener("click", async () => {
+        if (supabase) await supabase.auth.signOut();
+        renderLoggedOutUI();
+      });
+      emptySubtext.textContent = `Signed in as ${label}. No videos are published yet — first horizontal uploads will appear here once live.`;
+    }
+
+    loginTab.addEventListener("click", () => setMode("login"));
+    signupTab.addEventListener("click", () => setMode("signup"));
+    closeAuthBtn.addEventListener("click", () => authDialog.close());
+    authDialog.addEventListener("click", (e) => {
+      if (e.target === authDialog) authDialog.close();
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isConfigured) {
+        configHint.hidden = false;
+        authStatus.textContent = "Add your Supabase URL and anon key first.";
+        authStatus.classList.add("error");
+        return;
+      }
+
+      authStatus.classList.remove("error");
+      authStatus.textContent = mode === "login" ? "Signing in..." : "Creating account...";
+      submitAuthBtn.disabled = true;
+
+      try {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (mode === "login") {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          authDialog.close();
+          if (data.user) renderLoggedInUI(data.user);
+        } else {
+          const { data, error } = await supabase.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session && data.user) {
+            authDialog.close();
+            renderLoggedInUI(data.user);
+          } else {
+            authStatus.textContent = "Account created! Check your email to confirm if confirmation is enabled.";
+          }
+        }
+      } catch (err) {
+        authStatus.textContent = err.message || "Authentication failed.";
+        authStatus.classList.add("error");
+      } finally {
+        submitAuthBtn.disabled = false;
+      }
+    });
+
+    renderLoggedOutUI();
+
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        renderLoggedInUI(data.session.user);
+      }
+
+      supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          renderLoggedInUI(session.user);
+        } else {
+          renderLoggedOutUI();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
