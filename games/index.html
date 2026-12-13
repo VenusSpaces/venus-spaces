@@ -1,1 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for responsive layout across desktop and mobile -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venus Games — Standalone Games Hub</title>
 
+  <!-- Load Inter font and Tailwind CSS (zero ads or trackers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // Configure Tailwind theme tokens to match Venus Clicker's dark purple/violet/slate aesthetic
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#070510',
+              900: '#0d091d',
+              850: '#130e29',
+              800: '#191336',
+            },
+            lavender: {
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#a855f7',
+            },
+            magenta: {
+              400: '#e879f9',
+              500: '#d946ef',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            },
+          },
+          boxShadow: {
+            'card-glow': '0 12px 32px -12px rgba(4, 2, 12, 0.78)',
+            'hub-accent': '0 0 36px rgba(168, 85, 247, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle indigo grid & ambient radial glow matching Venus Clicker */
+    body {
+      background-color: #070510;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(217, 70, 239, 0.11), transparent 45%),
+        linear-gradient(to right, rgba(139, 92, 246, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.065) 1px, transparent 1px);
+      background-size: auto, auto, 36px 36px, 36px 36px;
+      color: #f3e8ff;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom subtle scrollbar for path preview */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 10, 32, 0.55);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.35);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(192, 132, 252, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-fuchsia-500/30 selection:text-purple-100">
+  <!-- Main page container -->
+  <div class="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+
+    <!-- Top Navigation Bar -->
+    <header class="rounded-2xl border border-purple-400/15 bg-space-900/85 p-4 shadow-card-glow backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Back link to main site / videos -->
+        <a
+          href="../index.html"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-purple-400/20 bg-space-850/90 px-3.5 py-2 text-sm font-medium text-purple-200 transition hover:border-purple-300/40 hover:bg-space-800 hover:text-white"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to Videos &amp; Site</span>
+        </a>
+
+        <!-- Venus Games Brand Title -->
+        <div class="order-3 flex w-full items-center justify-center gap-2.5 sm:order-2 sm:w-auto">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 via-fuchsia-500 to-indigo-600 text-sm font-extrabold text-white shadow-md">
+            V
+          </span>
+          <span class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+            Venus Games
+          </span>
+        </div>
+
+        <!-- Live Roster Status Pill -->
+        <div
+          id="rosterStatusPill"
+          class="order-2 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-purple-950/65 px-3.5 py-2 text-xs font-semibold text-purple-100 sm:order-3 sm:text-sm"
+        >
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="rosterCountText">1 / 10 Slots Ready</span>
+        </div>
+      </div>
+
+      <!-- Quick Search & Filter Bar -->
+      <div class="mt-4 flex flex-col gap-3 border-t border-purple-400/10 pt-4 md:flex-row md:items-center md:justify-between">
+        <!-- Search Input -->
+        <div class="relative w-full md:max-w-xs">
+          <label for="gameSearchInput" class="sr-only">Search games by title or tag</label>
+          <input
+            id="gameSearchInput"
+            type="search"
+            placeholder="Search title, genre, or tag..."
+            class="min-h-[42px] w-full rounded-xl border border-purple-400/20 bg-space-950/75 px-3.5 py-2 text-sm text-white placeholder-purple-300/45 transition focus:border-fuchsia-400/60 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/25"
+          />
+        </div>
+
+        <!-- Status & Category Filter Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Status Pills -->
+          <div id="statusFilterGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by availability status">
+            <button
+              type="button"
+              data-status="all"
+              class="status-filter-btn min-h-[38px] rounded-xl border border-fuchsia-400/50 bg-fuchsia-500/20 px-3 py-1.5 text-xs font-semibold text-white transition"
+            >
+              All (10)
+            </button>
+            <button
+              type="button"
+              data-status="ready"
+              class="status-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Ready to Play
+            </button>
+            <button
+              type="button"
+              data-status="coming-soon"
+              class="status-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Coming Soon
+            </button>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="categoryFilterGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              data-category="all"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/45 bg-purple-500/20 px-3 py-1.5 text-xs font-semibold text-white transition"
+            >
+              All Genres
+            </button>
+            <button
+              type="button"
+              data-category="Clicker"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Clicker
+            </button>
+            <button
+              type="button"
+              data-category="Arcade"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Arcade
+            </button>
+            <button
+              type="button"
+              data-category="Puzzle"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Puzzle
+            </button>
+            <button
+              type="button"
+              data-category="Platformer"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              Platformer
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Hero Header -->
+    <section class="my-6 rounded-3xl border border-purple-400/15 bg-space-900/80 px-6 py-7 shadow-card-glow backdrop-blur-md sm:px-8">
+      <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-purple-400/25 bg-purple-950/70 px-3 py-1 text-xs font-semibold text-purple-200">
+            <span>Standalone Service</span>
+            <span class="text-purple-400/50">•</span>
+            <span>Zero Ads &amp; Zero Trackers</span>
+          </div>
+
+          <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            10 Launch Slots. Built for Fast Sessions.
+          </h1>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-purple-200/80 sm:text-base">
+            Venus Games runs as its own dedicated games section alongside your videos—fast to load, clean on desktop and mobile, and rolling out steadily toward a full 10-game roster.
+          </p>
+        </div>
+
+        <!-- Compact Roadmap Summary Card -->
+        <div class="grid shrink-0 grid-cols-2 gap-3 rounded-2xl border border-purple-400/15 bg-space-950/75 p-4 text-center sm:min-w-[240px]">
+          <div>
+            <div id="heroReadyCount" class="text-xl font-extrabold text-emerald-300 sm:text-2xl">1</div>
+            <div class="mt-0.5 text-[11px] font-medium text-purple-300/75">Ready to Play</div>
+          </div>
+          <div class="border-l border-purple-400/10 pl-3">
+            <div id="heroUpcomingCount" class="text-xl font-extrabold text-purple-300 sm:text-2xl">9</div>
+            <div class="mt-0.5 text-[11px] font-medium text-purple-300/75">Coming Soon</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10-Slot Game Grid -->
+    <main class="flex-1">
+      <div id="gamesGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <!-- Game cards rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Empty Filter State -->
+      <div
+        id="emptyFilterState"
+        class="hidden rounded-3xl border border-purple-400/15 bg-space-900/80 px-6 py-12 text-center shadow-card-glow"
+      >
+        <p class="text-base font-bold text-white">No games match those filters</p>
+        <p class="mt-1.5 text-sm text-purple-200/75">
+          Try clearing your search query or switching back to All slots.
+        </p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-fuchsia-500/30"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </main>
+
+    <!-- Clean Footer with Hosting Note & Suggested /games/ File Paths -->
+    <footer class="mt-10 rounded-3xl border border-purple-400/15 bg-space-900/85 p-6 shadow-card-glow backdrop-blur-md">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="text-sm font-bold text-white sm:text-base">
+            Ad-Free Hosting &amp; Local Browser Saves
+          </h2>
+          <p class="mt-1 text-xs leading-relaxed text-purple-200/75 sm:text-sm">
+            Every game runs directly in your browser with zero ads or trackers. Saves, multipliers, and high scores stay in <code class="rounded bg-space-950 px-1.5 py-0.5 text-purple-200">localStorage</code> on your own device.
+          </p>
+        </div>
+
+        <button
+          id="togglePathsBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="suggestedPathsPanel"
+          class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-purple-400/25 bg-space-850/90 px-4 py-2 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-400/50 hover:bg-space-800 hover:text-white sm:text-sm"
+        >
+          <span>Suggested /games/ Paths</span>
+          <span id="pathsToggleArrow" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Suggested File Paths Drawer -->
+      <div id="suggestedPathsPanel" class="mt-4 hidden border-t border-purple-400/15 pt-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-purple-300/75">
+            Recommended /games/ Structure
+          </span>
+          <button
+            id="copyPathsBtn"
+            type="button"
+            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-fuchsia-400/35 bg-fuchsia-500/15 px-3 py-1 text-xs font-semibold text-fuchsia-200 transition hover:bg-fuchsia-500/25 hover:text-white"
+          >
+            <span id="copyPathsLabel">Copy Paths List</span>
+          </button>
+        </div>
+
+        <div id="suggestedPathsList" class="custom-scroll grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- UNDERTALE Web Port (.shortpie) "How It Works" Modal -->
+  <div
+    id="undertaleGuideModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="undertaleModalTitle"
+  >
+    <div class="custom-scroll max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-amber-400/30 bg-space-900 p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-purple-400/15 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-0.5 text-xs font-semibold text-amber-300">
+            <span>Slot 02</span>
+            <span>•</span>
+            <span>BYO Files (.shortpie Web Port)</span>
+          </div>
+          <h2 id="undertaleModalTitle" class="mt-2 text-xl font-extrabold text-white">
+            UNDERTALE Web Port — How It Works
+          </h2>
+        </div>
+
+        <button
+          id="closeUndertaleModalBtn"
+          type="button"
+          aria-label="Close setup guide"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/20 bg-space-850 text-purple-200 transition hover:bg-space-800 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-sm leading-relaxed text-purple-200/85">
+        <div class="rounded-2xl border border-amber-400/20 bg-amber-950/20 p-3.5 text-xs text-amber-100/90 sm:text-sm">
+          <strong class="font-bold text-amber-300">Fan Port Notice:</strong> This is a third-party fan web port (powered by .shortpie's web port approach). No copyrighted game files are hosted on Venus Games—you supply your own legitimate local copy of <em>UNDERTALE</em> directly inside your browser.
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white">1. Bring Your Own Local Game Files</h3>
+          <p class="mt-1 text-xs text-purple-200/80 sm:text-sm">
+            Locate your installed <em>UNDERTALE</em> game folder on your computer and select or drop the required game files when prompted inside the web port launcher. Files are read locally in your browser session and are not uploaded anywhere.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white">2. Standard Keyboard Controls</h3>
+          <div class="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
+              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Z / Enter</div>
+              <div class="mt-0.5 text-[11px] text-purple-200/75">Confirm / Interact</div>
+            </div>
+            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
+              <div class="font-mono text-sm font-extrabold text-fuchsia-300">X</div>
+              <div class="mt-0.5 text-[11px] text-purple-200/75">Cancel / Menu</div>
+            </div>
+            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
+              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Shift</div>
+              <div class="mt-0.5 text-[11px] text-purple-200/75">Slow Soul / Dash</div>
+            </div>
+            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
+              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Arrows</div>
+              <div class="mt-0.5 text-[11px] text-purple-200/75">Move / Dodge</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white">3. Desktop Recommended</h3>
+          <p class="mt-1 text-xs text-purple-200/80 sm:text-sm">
+            A desktop browser with a physical keyboard gives the cleanest experience for combat soul movement and <code class="rounded bg-space-950 px-1.5 py-0.5 text-purple-200">Shift</code> precision.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-purple-400/15 pt-4">
+        <button
+          id="dismissUndertaleModalBtn"
+          type="button"
+          class="min-h-[42px] rounded-xl border border-purple-400/20 bg-space-850 px-4 py-2 text-xs font-semibold text-purple-200 transition hover:bg-space-800 hover:text-white sm:text-sm"
+        >
+          Close Guide
+        </button>
+        <a
+          href="./undertale-webport.html"
+          class="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-4 py-2 text-xs font-bold text-space-950 shadow-md transition hover:brightness-110 sm:text-sm"
+        >
+          Open Port Page →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner for Copy & Status Feedback -->
+  <div
+    id="hubToast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 flex w-[92%] max-w-sm -translate-x-1/2 translate-y-4 items-center justify-center rounded-2xl border border-purple-300/30 bg-space-850/95 px-4 py-2.5 text-center text-xs font-semibold text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-200 sm:text-sm"
+  >
+    <span id="hubToastText"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 10-Slot Venus Games Roster Definition
+      // =========================================================================
+      const GAME_SLOTS = [
+        {
+          slot: 1,
+          title: 'Venus Clicker',
+          status: 'ready',
+          category: 'Clicker',
+          suggestedPath: '/games/venus-clicker.html',
+          href: './venus-clicker.html',
+          description:
+            'High-speed orb clicking with rebirth multipliers, milestone bonuses, drifting Golden Venuses, and an off-menu Golden Stash.',
+          tags: ['clicker', 'rebirths', 'golden venus'],
+        },
+        {
+          slot: 2,
+          title: 'Neon Snake',
+          status: 'coming-soon',
+          category: 'Arcade',
+          suggestedPath: '/games/neon-snake.html',
+          href: './neon-snake.html',
+          description:
+            'Classic grid snake with speed ramps, wall or wrap-around toggle, and local high-score tracking.',
+          tags: ['snake', 'arcade', 'high score'],
+        },
+        {
+          slot: 3,
+          title: 'Brick Breaker',
+          status: 'coming-soon',
+          category: 'Arcade',
+          suggestedPath: '/games/brick-breaker.html',
+          href: './brick-breaker.html',
+          description:
+            'Fast paddle and ball action with multi-hit blocks, combos, and crisp keyboard or pointer controls.',
+          tags: ['brick breaker', 'arcade', 'paddle'],
+        },
+        {
+          slot: 4,
+          title: '2048',
+          status: 'coming-soon',
+          category: 'Puzzle',
+          suggestedPath: '/games/2048.html',
+          href: './2048.html',
+          description:
+            'Slide and merge numbered tiles with smooth animations, keyboard and swipe controls, and best-tile saves.',
+          tags: ['2048', 'puzzle', 'tiles'],
+        },
+        {
+          slot: 5,
+          title: 'Minesweeper',
+          status: 'coming-soon',
+          category: 'Puzzle',
+          suggestedPath: '/games/minesweeper.html',
+          href: './minesweeper.html',
+          description:
+            'Classic mine-flagging deduction puzzles across compact, standard, and challenge grids.',
+          tags: ['minesweeper', 'puzzle', 'logic'],
+        },
+        {
+          slot: 6,
+          title: 'Reflex Blitz',
+          status: 'coming-soon',
+          category: 'Arcade',
+          suggestedPath: '/games/reflex-blitz.html',
+          href: './reflex-blitz.html',
+          description:
+            'Short reaction and target-hit rounds built for quick between-video bursts.',
+          tags: ['reflex', 'reaction', 'targets'],
+        },
+        {
+          slot: 7,
+          title: 'Sky Hopper',
+          status: 'coming-soon',
+          category: 'Platformer',
+          suggestedPath: '/games/sky-hopper.html',
+          href: './sky-hopper.html',
+          description:
+            'Vertical and side-scrolling platforming climbs with moving ledges and instant retries.',
+          tags: ['platformer', 'jump', 'climb'],
+        },
+        {
+          slot: 8,
+          title: 'Rhythm Tap',
+          status: 'coming-soon',
+          category: 'Arcade',
+          suggestedPath: '/games/rhythm-tap.html',
+          href: './rhythm-tap.html',
+          description:
+            'Timing and beat-lane tapping challenge with streak multipliers and precision scoring.',
+          tags: ['rhythm', 'timing', 'streak'],
+        },
+        {
+          slot: 9,
+          title: 'Orbit Pong',
+          status: 'coming-soon',
+          category: 'Arcade',
+          suggestedPath: '/games/orbit-pong.html',
+          href: './orbit-pong.html',
+          description:
+            'Fast rally arcade duel with escalating ball speed and clean responsive controls.',
+          tags: ['pong', 'arcade', 'rally'],
+        },
+        {
+          slot: 10,
+          title: 'Dungeon Dash',
+          status: 'coming-soon',
+          category: 'Platformer',
+          suggestedPath: '/games/dungeon-dash.html',
+          href: './dungeon-dash.html',
+          description:
+            'Quick room-to-room dash platformer with hazard timing, checkpoints, and speedrun timers.',
+          tags: ['dungeon', 'platformer', 'dash'],
+        },
+      ];
+
+      // =========================================================================
+      // Filter & UI State
+      // =========================================================================
+      const filterState = {
+        search: '',
+        status: 'all',
+        category: 'all',
+      };
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        const banner = document.getElementById('hubToast');
+        const textEl = document.getElementById('hubToastText');
+        if (!banner || !textEl) return;
+
+        textEl.textContent = message;
+        banner.classList.remove('opacity-0', 'translate-y-4');
+        banner.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(() => {
+          banner.classList.remove('opacity-100', 'translate-y-0');
+          banner.classList.add('opacity-0', 'translate-y-4');
+        }, 2400);
+      }
+
+      // =========================================================================
+      // Roster Counters & Filtering
+      // =========================================================================
+      function updateRosterCounts() {
+        const total = GAME_SLOTS.length;
+        const readyCount = GAME_SLOTS.filter((g) => g.status === 'ready').length;
+        const upcomingCount = GAME_SLOTS.filter((g) => g.status === 'coming-soon').length;
+
+        const pillText = document.getElementById('rosterCountText');
+        const heroReady = document.getElementById('heroReadyCount');
+        const heroUpcoming = document.getElementById('heroUpcomingCount');
+
+        if (pillText) {
+          pillText.textContent = `${readyCount} / ${total} Slots Ready`;
+        }
+        if (heroReady) heroReady.textContent = String(readyCount);
+        if (heroUpcoming) heroUpcoming.textContent = String(upcomingCount);
+      }
+
+      function getFilteredGames() {
+        const query = filterState.search.trim().toLowerCase();
+
+        return GAME_SLOTS.filter((game) => {
+          if (filterState.status !== 'all' && game.status !== filterState.status) {
+            return false;
+          }
+          if (filterState.category !== 'all' && game.category !== filterState.category) {
+            return false;
+          }
+          if (query) {
+            const haystack = [
+              game.title,
+              game.category,
+              game.description,
+              `slot ${game.slot}`,
+              `slot 0${game.slot}`,
+              ...(game.tags || []),
+            ]
+              .join(' ')
+              .toLowerCase();
+
+            if (!haystack.includes(query)) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function getStatusBadgeMarkup(status) {
+        if (status === 'ready') {
+          return `
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Ready to Play
+            </span>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-400/20 bg-purple-950/75 px-2.5 py-0.5 text-xs font-semibold text-purple-300/80">
+            Coming Soon
+          </span>
+        `;
+      }
+
+      // =========================================================================
+      // Card & Grid Rendering
+      // =========================================================================
+      function createGameCard(game) {
+        const slotFormatted = String(game.slot).padStart(2, '0');
+        const isReady = game.status === 'ready';
+
+        const article = document.createElement('article');
+        article.className = [
+          'flex flex-col justify-between rounded-3xl border p-5 shadow-card-glow backdrop-blur-md transition',
+          isReady
+            ? 'border-purple-400/30 bg-space-900/90 hover:border-fuchsia-400/55 hover:shadow-hub-accent'
+            : 'border-purple-400/12 bg-space-900/65 opacity-85',
+        ].join(' ');
+
+        const tagsHtml = (game.tags || [])
+          .slice(0, 3)
+          .map(
+            (tag) =>
+              `<span class="rounded-lg bg-space-950/80 px-2 py-0.5 text-[11px] font-medium text-purple-200/70">#${tag}</span>`
+          )
+          .join('');
+
+        const actionButtonsHtml = isReady
+          ? `
+            <a
+              href="${game.href}"
+              class="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 px-4 py-2 text-sm font-bold text-white shadow-md transition hover:brightness-110"
+            >
+              <span>Play ${game.title}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          `
+          : `
+            <div class="flex min-h-[42px] w-full items-center justify-between rounded-xl border border-purple-400/10 bg-space-950/60 px-3.5 py-2 text-xs font-medium text-purple-300/65">
+              <span>Coming Soon — Slot ${game.slot}/${GAME_SLOTS.length}</span>
+              <span class="font-mono text-[11px] text-purple-300/50">${game.category}</span>
+            </div>
+          `;
+
+        article.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-lg border border-purple-400/15 bg-space-950/75 px-2.5 py-1 font-mono text-xs font-bold text-purple-300">
+                SLOT ${slotFormatted}
+              </span>
+              ${getStatusBadgeMarkup(game.status)}
+            </div>
+
+            <div class="mt-3.5 flex items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold tracking-tight text-white">
+                ${game.title}
+              </h2>
+            </div>
+
+            <div class="mt-1 text-xs font-semibold text-fuchsia-300/85">
+              ${game.category}
+            </div>
+
+            <p class="mt-2.5 text-xs leading-relaxed text-purple-200/75 sm:text-sm">
+              ${game.description}
+            </p>
+
+            <div class="mt-3.5 flex flex-wrap gap-1.5">
+              ${tagsHtml}
+            </div>
+          </div>
+
+          <div class="mt-5 border-t border-purple-400/10 pt-4">
+            ${actionButtonsHtml}
+          </div>
+        `;
+
+        return article;
+      }
+
+      function renderGamesGrid() {
+        const gridEl = document.getElementById('gamesGrid');
+        const emptyEl = document.getElementById('emptyFilterState');
+        if (!gridEl || !emptyEl) return;
+
+        const filtered = getFilteredGames();
+        gridEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          gridEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+
+        for (const game of filtered) {
+          gridEl.appendChild(createGameCard(game));
+        }
+      }
+
+      function syncFilterButtons() {
+        const statusButtons = document.querySelectorAll('.status-filter-btn');
+        statusButtons.forEach((btn) => {
+          const status = btn.getAttribute('data-status');
+          const active = status === filterState.status;
+
+          if (active) {
+            btn.classList.remove('border-purple-400/15', 'bg-space-850/80', 'text-purple-200');
+            btn.classList.add('border-fuchsia-400/50', 'bg-fuchsia-500/20', 'text-white');
+          } else {
+            btn.classList.remove('border-fuchsia-400/50', 'bg-fuchsia-500/20', 'text-white');
+            btn.classList.add('border-purple-400/15', 'bg-space-850/80', 'text-purple-200');
+          }
+        });
+
+        const categoryButtons = document.querySelectorAll('.category-filter-btn');
+        categoryButtons.forEach((btn) => {
+          const category = btn.getAttribute('data-category');
+          const active = category === filterState.category;
+
+          if (active) {
+            btn.classList.remove('border-purple-400/15', 'bg-space-850/80', 'text-purple-200');
+            btn.classList.add('border-purple-400/45', 'bg-purple-500/20', 'text-white');
+          } else {
+            btn.classList.remove('border-purple-400/45', 'bg-purple-500/20', 'text-white');
+            btn.classList.add('border-purple-400/15', 'bg-space-850/80', 'text-purple-200');
+          }
+        });
+      }
+
+      // =========================================================================
+      // Suggested /games/ Paths List & Copy Helper
+      // =========================================================================
+      function renderSuggestedPaths() {
+        const listEl = document.getElementById('suggestedPathsList');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        for (const game of GAME_SLOTS) {
+          const row = document.createElement('div');
+          row.className =
+            'flex items-center justify-between gap-2 rounded-xl border border-purple-400/10 bg-space-950/75 px-3 py-2 text-xs';
+          row.innerHTML = `
+            <span class="truncate font-medium text-purple-200/85">${game.title}</span>
+            <code class="shrink-0 rounded bg-space-900 px-2 py-0.5 font-mono text-[11px] text-fuchsia-300">${game.suggestedPath}</code>
+          `;
+          listEl.appendChild(row);
+        }
+      }
+
+      function copySuggestedPaths() {
+        const textToCopy = GAME_SLOTS.map(
+          (g) => `Slot ${String(g.slot).padStart(2, '0')} — ${g.title}: ${g.suggestedPath}`
+        ).join('\n');
+
+        let copied = false;
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = textToCopy;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(tempArea);
+        } catch (err) {
+          console.error('Copy failed:', err);
+          copied = false;
+        }
+
+        if (copied) {
+          showToast('Copied /games/ paths list to clipboard.');
+        } else {
+          showToast('Select and copy the paths shown in the panel.');
+        }
+      }
+
+      // =========================================================================
+      // Event Bindings
+      // =========================================================================
+      function bindEvents() {
+        const searchInput = document.getElementById('gameSearchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            filterState.search = e.target.value || '';
+            renderGamesGrid();
+          });
+        }
+
+        const statusButtons = document.querySelectorAll('.status-filter-btn');
+        statusButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            filterState.status = btn.getAttribute('data-status') || 'all';
+            syncFilterButtons();
+            renderGamesGrid();
+          });
+        });
+
+        const categoryButtons = document.querySelectorAll('.category-filter-btn');
+        categoryButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            filterState.category = btn.getAttribute('data-category') || 'all';
+            syncFilterButtons();
+            renderGamesGrid();
+          });
+        });
+
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        if (resetFiltersBtn) {
+          resetFiltersBtn.addEventListener('click', () => {
+            filterState.search = '';
+            filterState.status = 'all';
+            filterState.category = 'all';
+            if (searchInput) searchInput.value = '';
+            syncFilterButtons();
+            renderGamesGrid();
+          });
+        }
+
+        const togglePathsBtn = document.getElementById('togglePathsBtn');
+        const pathsPanel = document.getElementById('suggestedPathsPanel');
+        const pathsArrow = document.getElementById('pathsToggleArrow');
+        if (togglePathsBtn && pathsPanel) {
+          togglePathsBtn.addEventListener('click', () => {
+            const isHidden = pathsPanel.classList.contains('hidden');
+            if (isHidden) {
+              pathsPanel.classList.remove('hidden');
+              togglePathsBtn.setAttribute('aria-expanded', 'true');
+              if (pathsArrow) pathsArrow.textContent = '▴';
+            } else {
+              pathsPanel.classList.add('hidden');
+              togglePathsBtn.setAttribute('aria-expanded', 'false');
+              if (pathsArrow) pathsArrow.textContent = '▾';
+            }
+          });
+        }
+
+        const copyPathsBtn = document.getElementById('copyPathsBtn');
+        if (copyPathsBtn) {
+          copyPathsBtn.addEventListener('click', copySuggestedPaths);
+        }
+      }
+
+      // =========================================================================
+      // Initialization
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        updateRosterCounts();
+        syncFilterButtons();
+        renderGamesGrid();
+        renderSuggestedPaths();
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
