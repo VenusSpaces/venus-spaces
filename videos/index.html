@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venus Videos</title>
+  <style>
+    :root {
+      --bg: #0b0a12;
+      --bg-panel: rgba(20, 17, 34, 0.86);
+      --bg-card: rgba(25, 21, 43, 0.9);
+      --border: rgba(167, 139, 250, 0.22);
+      --text: #f4f1ff;
+      --muted: #a69ec4;
+      --accent-1: #c084fc;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --success: #34d399;
+    }
+
+    body.light {
+      --bg: #f6f4ff;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --border: rgba(109, 40, 217, 0.18);
+      --text: #181326;
+      --muted: #5c5475;
+      --accent-1: #9333ea;
+      --accent-2: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.16), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1040px, 92vw);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 20px 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a,
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .btn-ghost:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.12);
+    }
+
+    .nav-links a.active {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.16);
+    }
+
+    .auth-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(192, 132, 252, 0.15);
+      border: 1px solid var(--border);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .user-pill:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.25);
+    }
+
+    .btn-grad {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-grad:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-grad:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hero {
+      padding: 46px 0 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 48%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 26px 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .section-head span {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      padding-bottom: 56px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.14);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    dialog.auth-dialog {
+      margin: auto;
+      width: min(410px, 92vw);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0;
+      background: #141122;
+      color: #f4f1ff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    dialog.auth-dialog::backdrop {
+      background: rgba(6, 5, 12, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.18);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #d6cff0;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <nav class="nav">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">V</span>
+        <span>Venus</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="videoshomepage.html">Videos</a>
+        <a href="community.html">Socials</a>
+        <a href="profile.html">Profile</a>
+        <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
+      </div>
+
+      <div class="auth-slot" id="authSlot"></div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Video Hub • Active Build</div>
+      <h1>Venus Videos</h1>
+      <p>
+        Dedicated space for horizontal uploads, showcases, and video releases from Venus Spaces.
+      </p>
+    </section>
+
+    <div class="section-head">
+      <h2>Video Lineup</h2>
+      <span>More uploads rolling out in stages</span>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <span class="tag">Featured</span>
+        <h3>Channel Uploads</h3>
+        <p>Long-form builds, project walkthroughs, and updates from Venus Spaces.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Community</span>
+        <h3>Member Clips</h3>
+        <p>Highlights and clips shared by verified Venus community members.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Coming Soon</span>
+        <h3>Venus Games</h3>
+        <p>Browser mini-games and scoreboards linked directly to your Venus profile.</p>
+      </article>
+    </section>
+  </main>
+
+  <dialog class="auth-dialog" id="authDialog">
+    <div class="modal-head">
+      <h2 style="font-size: 1.05rem;">Venus Account</h2>
+      <button type="button" class="btn-ghost" id="closeAuthBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabSignin">Sign In</button>
+        <button type="button" class="tab-btn" id="tabSignup">Create Account</button>
+      </div>
+
+      <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn-grad" id="authSubmitBtn">Sign In</button>
+        <div class="status" id="authStatus" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="auth-dialog" id="usernameDialog">
+    <div class="modal-head">
+      <h2 style="font-size: 1.05rem;">Set Username</h2>
+      <button type="button" class="btn-ghost" id="closeUsernameBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <form id="usernameForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="usernameInput">Username</label>
+          <input id="usernameInput" type="text" required minlength="2" maxlength="24" placeholder="e.g. venus_fan" />
+        </div>
+        <button type="submit" class="btn-grad" id="saveUsernameBtn">Save Username</button>
+        <div class="status" id="usernameStatus" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://vmuaqapaaoqiotsccvab.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oAgHFaTxghqI0rMNJ6m4fg_74Hhu2XT";
+
+    const isConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.trim().length > 0;
+
+    const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      themeBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
+    });
+
+    const authSlot = document.getElementById("authSlot");
+    const authDialog = document.getElementById("authDialog");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const tabSignin = document.getElementById("tabSignin");
+    const tabSignup = document.getElementById("tabSignup");
+    const authForm = document.getElementById("authForm");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authStatus = document.getElementById("authStatus");
+
+    const usernameDialog = document.getElementById("usernameDialog");
+    const closeUsernameBtn = document.getElementById("closeUsernameBtn");
+    const usernameForm = document.getElementById("usernameForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const saveUsernameBtn = document.getElementById("saveUsernameBtn");
+    const usernameStatus = document.getElementById("usernameStatus");
+
+    let mode = "signin";
+    let currentUser = null;
+    let currentUsername = "";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      tabSignin.classList.toggle("active", mode === "signin");
+      tabSignup.classList.toggle("active", mode === "signup");
+      authSubmitBtn.textContent = mode === "signin" ? "Sign In" : "Create Account";
+      authStatus.textContent = "";
+      authStatus.classList.remove("error");
+    }
+
+    tabSignin.addEventListener("click", () => setMode("signin"));
+    tabSignup.addEventListener("click", () => setMode("signup"));
+    closeAuthBtn.addEventListener("click", () => authDialog.close());
+    authDialog.addEventListener("click", (e) => {
+      if (e.target === authDialog) authDialog.close();
+    });
+
+    closeUsernameBtn.addEventListener("click", () => usernameDialog.close());
+    usernameDialog.addEventListener("click", (e) => {
+      if (e.target === usernameDialog) usernameDialog.close();
+    });
+
+    function openAuthModal(initialMode = "signin") {
+      setMode(initialMode);
+      authDialog.showModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function fetchUsername(userId) {
+      if (!supabase || !userId) return "";
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) return "";
+      return data?.username || "";
+    }
+
+    function renderLoggedOut() {
+      authSlot.innerHTML = `
+        <button type="button" class="btn-ghost" id="openSigninBtn">Sign In</button>
+        <button type="button" class="btn-grad" id="openSignupBtn">Sign Up</button>
+      `;
+      document.getElementById("openSigninBtn").addEventListener("click", () => openAuthModal("signin"));
+      document.getElementById("openSignupBtn").addEventListener("click", () => openAuthModal("signup"));
+    }
+
+    async function renderLoggedIn(user) {
+      currentUser = user;
+      currentUsername = await fetchUsername(user.id);
+      const fallback = user.email ? user.email.split("@")[0] : "Member";
+      const label = currentUsername || fallback;
+      const safeLabel = escapeHtml(label);
+
+      authSlot.innerHTML = `
+        <a class="user-pill" href="profile.html" title="Open profile">@${safeLabel}</a>
+        <button type="button" class="btn-ghost" id="setUsernameBtn">Set Username</button>
+        <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
+      `;
+
+      document.getElementById("setUsernameBtn").addEventListener("click", () => {
+        usernameInput.value = currentUsername || "";
+        usernameStatus.textContent = "";
+        usernameStatus.classList.remove("error");
+        usernameDialog.showModal();
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (supabase) await supabase.auth.signOut();
+        currentUser = null;
+        currentUsername = "";
+        renderLoggedOut();
+      });
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) {
+        authStatus.textContent = "Add your SUPABASE_URL first to connect live sign-in.";
+        authStatus.classList.add("error");
+        return;
+      }
+
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+
+      authStatus.classList.remove("error");
+      authSubmitBtn.disabled = true;
+      authStatus.textContent = mode === "signin" ? "Signing in..." : "Creating account...";
+
+      try {
+        if (mode === "signin") {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          authDialog.close();
+          if (data.user) await renderLoggedIn(data.user);
+        } else {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: "https://venus-spaces.online/videoshomepage.html"
+            }
+          });
+          if (error) throw error;
+          if (data.session?.user) {
+            authDialog.close();
+            await renderLoggedIn(data.session.user);
+          } else {
+            authStatus.textContent = "Account created! Check your email to confirm.";
+          }
+        }
+      } catch (err) {
+        authStatus.textContent = err.message || "Authentication failed.";
+        authStatus.classList.add("error");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    usernameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase || !currentUser) return;
+
+      const cleaned = usernameInput.value.trim();
+      if (!cleaned) return;
+
+      usernameStatus.classList.remove("error");
+      saveUsernameBtn.disabled = true;
+      usernameStatus.textContent = "Saving...";
+
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .upsert({
+            id: currentUser.id,
+            username: cleaned,
+            updated_at: new Date().toISOString()
+          });
+
+        if (error) throw error;
+
+        currentUsername = cleaned;
+        usernameDialog.close();
+        await renderLoggedIn(currentUser);
+      } catch (err) {
+        usernameStatus.textContent = err.message.includes("duplicate")
+          ? "That username is already taken."
+          : (err.message || "Could not save username.");
+        usernameStatus.classList.add("error");
+      } finally {
+        saveUsernameBtn.disabled = false;
+      }
+    });
+
+    renderLoggedOut();
+
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) await renderLoggedIn(data.session.user);
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) await renderLoggedIn(session.user);
+        else {
+          currentUser = null;
+          currentUsername = "";
+          renderLoggedOut();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
