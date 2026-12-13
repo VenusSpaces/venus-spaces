@@ -366,16 +366,16 @@
 <body>
   <header class="container">
     <nav class="nav">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <span class="brand-badge">V</span>
         <span>Venus</span>
       </a>
 
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a class="active" href="videoshomepage.html">Videos</a>
-        <a href="community.html">Socials</a>
-        <a href="profile.html">Profile</a>
+        <a href="/">Home</a>
+        <a class="active" href="/videos">Videos</a>
+        <a href="/community.html">Socials</a>
+        <a href="/profile.html">Profile</a>
         <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
       </div>
 
@@ -563,7 +563,7 @@
       const safeLabel = escapeHtml(label);
 
       authSlot.innerHTML = `
-        <a class="user-pill" href="profile.html" title="Open profile">@${safeLabel}</a>
+        <a class="user-pill" href="/profile.html" title="Open profile">@${safeLabel}</a>
         <button type="button" class="btn-ghost" id="setUsernameBtn">Set Username</button>
         <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
       `;
@@ -609,7 +609,7 @@
             email,
             password,
             options: {
-              emailRedirectTo: "https://venus-spaces.online/videoshomepage.html"
+              emailRedirectTo: "https://venus-spaces.online/videos"
             }
           });
           if (error) throw error;
