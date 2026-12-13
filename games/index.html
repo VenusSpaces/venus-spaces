@@ -136,7 +136,7 @@
           />
         </div>
 
-        <!-- Status & Category Filter Controls -->
+        <!-- Status & Genre Filter Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <!-- Status Pills -->
           <div id="statusFilterGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by availability status">
@@ -163,8 +163,8 @@
             </button>
           </div>
 
-          <!-- Category Filter Pills -->
-          <div id="categoryFilterGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+          <!-- Genre Filter Pills -->
+          <div id="categoryFilterGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by genre">
             <button
               type="button"
               data-category="all"
@@ -309,97 +309,6 @@
     </footer>
   </div>
 
-  <!-- UNDERTALE Web Port (.shortpie) "How It Works" Modal -->
-  <div
-    id="undertaleGuideModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="undertaleModalTitle"
-  >
-    <div class="custom-scroll max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-amber-400/30 bg-space-900 p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-4 border-b border-purple-400/15 pb-4">
-        <div>
-          <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-0.5 text-xs font-semibold text-amber-300">
-            <span>Slot 02</span>
-            <span>•</span>
-            <span>BYO Files (.shortpie Web Port)</span>
-          </div>
-          <h2 id="undertaleModalTitle" class="mt-2 text-xl font-extrabold text-white">
-            UNDERTALE Web Port — How It Works
-          </h2>
-        </div>
-
-        <button
-          id="closeUndertaleModalBtn"
-          type="button"
-          aria-label="Close setup guide"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/20 bg-space-850 text-purple-200 transition hover:bg-space-800 hover:text-white"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-4 text-sm leading-relaxed text-purple-200/85">
-        <div class="rounded-2xl border border-amber-400/20 bg-amber-950/20 p-3.5 text-xs text-amber-100/90 sm:text-sm">
-          <strong class="font-bold text-amber-300">Fan Port Notice:</strong> This is a third-party fan web port (powered by .shortpie's web port approach). No copyrighted game files are hosted on Venus Games—you supply your own legitimate local copy of <em>UNDERTALE</em> directly inside your browser.
-        </div>
-
-        <div>
-          <h3 class="text-sm font-bold text-white">1. Bring Your Own Local Game Files</h3>
-          <p class="mt-1 text-xs text-purple-200/80 sm:text-sm">
-            Locate your installed <em>UNDERTALE</em> game folder on your computer and select or drop the required game files when prompted inside the web port launcher. Files are read locally in your browser session and are not uploaded anywhere.
-          </p>
-        </div>
-
-        <div>
-          <h3 class="text-sm font-bold text-white">2. Standard Keyboard Controls</h3>
-          <div class="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
-              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Z / Enter</div>
-              <div class="mt-0.5 text-[11px] text-purple-200/75">Confirm / Interact</div>
-            </div>
-            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
-              <div class="font-mono text-sm font-extrabold text-fuchsia-300">X</div>
-              <div class="mt-0.5 text-[11px] text-purple-200/75">Cancel / Menu</div>
-            </div>
-            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
-              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Shift</div>
-              <div class="mt-0.5 text-[11px] text-purple-200/75">Slow Soul / Dash</div>
-            </div>
-            <div class="rounded-xl border border-purple-400/15 bg-space-850/90 p-2.5 text-center">
-              <div class="font-mono text-sm font-extrabold text-fuchsia-300">Arrows</div>
-              <div class="mt-0.5 text-[11px] text-purple-200/75">Move / Dodge</div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="text-sm font-bold text-white">3. Desktop Recommended</h3>
-          <p class="mt-1 text-xs text-purple-200/80 sm:text-sm">
-            A desktop browser with a physical keyboard gives the cleanest experience for combat soul movement and <code class="rounded bg-space-950 px-1.5 py-0.5 text-purple-200">Shift</code> precision.
-          </p>
-        </div>
-      </div>
-
-      <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-purple-400/15 pt-4">
-        <button
-          id="dismissUndertaleModalBtn"
-          type="button"
-          class="min-h-[42px] rounded-xl border border-purple-400/20 bg-space-850 px-4 py-2 text-xs font-semibold text-purple-200 transition hover:bg-space-800 hover:text-white sm:text-sm"
-        >
-          Close Guide
-        </button>
-        <a
-          href="./undertale-webport.html"
-          class="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-4 py-2 text-xs font-bold text-space-950 shadow-md transition hover:brightness-110 sm:text-sm"
-        >
-          Open Port Page →
-        </a>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Banner for Copy & Status Feedback -->
   <div
     id="hubToast"
@@ -423,8 +332,8 @@
           title: 'Venus Clicker',
           status: 'ready',
           category: 'Clicker',
-          suggestedPath: '/games/venus-clicker.html',
-          href: './venus-clicker.html',
+          suggestedPath: './venusclicker.html',
+          href: './venusclicker.html',
           description:
             'High-speed orb clicking with rebirth multipliers, milestone bonuses, drifting Golden Venuses, and an off-menu Golden Stash.',
           tags: ['clicker', 'rebirths', 'golden venus'],
@@ -434,7 +343,7 @@
           title: 'Neon Snake',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: '/games/neon-snake.html',
+          suggestedPath: './neon-snake.html',
           href: './neon-snake.html',
           description:
             'Classic grid snake with speed ramps, wall or wrap-around toggle, and local high-score tracking.',
@@ -445,7 +354,7 @@
           title: 'Brick Breaker',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: '/games/brick-breaker.html',
+          suggestedPath: './brick-breaker.html',
           href: './brick-breaker.html',
           description:
             'Fast paddle and ball action with multi-hit blocks, combos, and crisp keyboard or pointer controls.',
@@ -456,7 +365,7 @@
           title: '2048',
           status: 'coming-soon',
           category: 'Puzzle',
-          suggestedPath: '/games/2048.html',
+          suggestedPath: './2048.html',
           href: './2048.html',
           description:
             'Slide and merge numbered tiles with smooth animations, keyboard and swipe controls, and best-tile saves.',
@@ -467,7 +376,7 @@
           title: 'Minesweeper',
           status: 'coming-soon',
           category: 'Puzzle',
-          suggestedPath: '/games/minesweeper.html',
+          suggestedPath: './minesweeper.html',
           href: './minesweeper.html',
           description:
             'Classic mine-flagging deduction puzzles across compact, standard, and challenge grids.',
@@ -478,7 +387,7 @@
           title: 'Reflex Blitz',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: '/games/reflex-blitz.html',
+          suggestedPath: './reflex-blitz.html',
           href: './reflex-blitz.html',
           description:
             'Short reaction and target-hit rounds built for quick between-video bursts.',
@@ -489,7 +398,7 @@
           title: 'Sky Hopper',
           status: 'coming-soon',
           category: 'Platformer',
-          suggestedPath: '/games/sky-hopper.html',
+          suggestedPath: './sky-hopper.html',
           href: './sky-hopper.html',
           description:
             'Vertical and side-scrolling platforming climbs with moving ledges and instant retries.',
@@ -500,7 +409,7 @@
           title: 'Rhythm Tap',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: '/games/rhythm-tap.html',
+          suggestedPath: './rhythm-tap.html',
           href: './rhythm-tap.html',
           description:
             'Timing and beat-lane tapping challenge with streak multipliers and precision scoring.',
@@ -511,7 +420,7 @@
           title: 'Orbit Pong',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: '/games/orbit-pong.html',
+          suggestedPath: './orbit-pong.html',
           href: './orbit-pong.html',
           description:
             'Fast rally arcade duel with escalating ball speed and clean responsive controls.',
@@ -522,7 +431,7 @@
           title: 'Dungeon Dash',
           status: 'coming-soon',
           category: 'Platformer',
-          suggestedPath: '/games/dungeon-dash.html',
+          suggestedPath: './dungeon-dash.html',
           href: './dungeon-dash.html',
           description:
             'Quick room-to-room dash platformer with hazard timing, checkpoints, and speedrun timers.',
