@@ -242,17 +242,22 @@
 
         <!-- Rebirth Ascent Panel -->
         <div class="rounded-3xl border border-purple-400/15 bg-space-900/85 p-6 shadow-card-glow backdrop-blur-md">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-bold text-fuchsia-300 sm:text-lg">
               Rebirth Ascent
             </h2>
-            <span id="solarArrayProgressText" class="rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
-              0 / 5 Solar Array
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="resonanceProgressText" class="rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
+                0 / 5 Rebirth Resonance
+              </span>
+              <span id="singularityProgressText" class="rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
+                0 / 10 Singularity Cores
+              </span>
+            </div>
           </div>
 
           <p class="mt-2 text-xs leading-relaxed text-purple-200/75 sm:text-sm">
-            Unlock 5 Solar Arrays to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.5x</span> multiplier (plus any Orbital Overclock bonuses).
+            Own <span class="font-semibold text-purple-100">5 Rebirth Resonance</span> and <span class="font-semibold text-purple-100">10 Singularity Cores</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.5x</span> multiplier (plus any Orbital Overclock bonuses).
           </p>
 
           <button
@@ -383,10 +388,11 @@
       // Constants & Configuration
       // =========================================================================
       const STORAGE_KEY = 'venus_clicker_save_v1';
-      const REBIRTH_SOLAR_REQ = 5;
+      const REBIRTH_RESONANCE_REQ = 5;
+      const REBIRTH_SINGULARITY_REQ = 10;
       const MILESTONE_THRESHOLDS = [10000, 100000, 500000, 1000000, 10000000];
 
-      // Core Upgrades: Original 8 upgrades + 3 new late-game / scaling upgrades
+      // Core Upgrades: Original 8 upgrades + 3 late-game / scaling upgrades
       const UPGRADE_DEFS = [
         {
           id: 'neon_spark',
@@ -695,7 +701,10 @@
       }
 
       function canRebirth() {
-        return getUpgradeCount('solar_array') >= REBIRTH_SOLAR_REQ;
+        return (
+          getUpgradeCount('rebirth_resonance') >= REBIRTH_RESONANCE_REQ &&
+          getUpgradeCount('singularity_core') >= REBIRTH_SINGULARITY_REQ
+        );
       }
 
       // =========================================================================
@@ -1036,16 +1045,22 @@
       }
 
       function renderRebirthPanel() {
-        const solarCount = getUpgradeCount('solar_array');
-        const clampedProgress = Math.min(solarCount, REBIRTH_SOLAR_REQ);
+        const resonanceCount = getUpgradeCount('rebirth_resonance');
+        const singularityCount = getUpgradeCount('singularity_core');
+        const clampedResonance = Math.min(resonanceCount, REBIRTH_RESONANCE_REQ);
+        const clampedSingularity = Math.min(singularityCount, REBIRTH_SINGULARITY_REQ);
 
-        const progressEl = document.getElementById('solarArrayProgressText');
+        const resonanceEl = document.getElementById('resonanceProgressText');
+        const singularityEl = document.getElementById('singularityProgressText');
         const rebirthBtn = document.getElementById('rebirthBtn');
         const currentMultEl = document.getElementById('currentMultText');
         const nextMultEl = document.getElementById('nextMultText');
 
-        if (progressEl) {
-          progressEl.textContent = `${clampedProgress} / ${REBIRTH_SOLAR_REQ} Solar Array`;
+        if (resonanceEl) {
+          resonanceEl.textContent = `${clampedResonance} / ${REBIRTH_RESONANCE_REQ} Rebirth Resonance`;
+        }
+        if (singularityEl) {
+          singularityEl.textContent = `${clampedSingularity} / ${REBIRTH_SINGULARITY_REQ} Singularity Cores`;
         }
 
         const currMult = state.multiplier;
