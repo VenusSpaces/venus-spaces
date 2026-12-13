@@ -392,7 +392,7 @@
       const REBIRTH_SINGULARITY_REQ = 10;
       const MILESTONE_THRESHOLDS = [10000, 100000, 500000, 1000000, 10000000];
 
-      // Core Upgrades: Original 8 upgrades + 3 late-game / scaling upgrades
+      // Core Upgrades: Original 8 upgrades + 3 new late-game / scaling upgrades
       const UPGRADE_DEFS = [
         {
           id: 'neon_spark',
@@ -860,6 +860,7 @@
 
         orb.style.left = `${startX}px`;
         orb.style.top = `${startY}px`;
+        orb.style.transform = 'translate3d(0px, 0px, 0px)';
 
         const rushLevel = getGoldenUpgradeLevel('golden_rush');
         const lifetimeMs = 7500 + rushLevel * 1100;
@@ -893,13 +894,16 @@
         document.body.appendChild(orb);
         activeGoldenOrb = orb;
 
-        // Smooth drift across the viewport
+        // Force initial layout and double-rAF so CSS transition always animates cleanly
+        orb.getBoundingClientRect();
         requestAnimationFrame(() => {
-          if (!activeGoldenOrb) return;
-          orb.style.transition = `transform ${lifetimeMs}ms linear, top ${lifetimeMs}ms ease-in-out`;
-          const deltaX = targetX - startX;
-          const waveY = (Math.random() < 0.5 ? -1 : 1) * 36;
-          orb.style.transform = `translate3d(${deltaX}px, ${waveY}px, 0)`;
+          requestAnimationFrame(() => {
+            if (!activeGoldenOrb) return;
+            orb.style.transition = `transform ${lifetimeMs}ms linear`;
+            const deltaX = targetX - startX;
+            const waveY = (Math.random() < 0.5 ? -1 : 1) * 36;
+            orb.style.transform = `translate3d(${deltaX}px, ${waveY}px, 0)`;
+          });
         });
 
         goldenDespawnTimer = window.setTimeout(() => {
