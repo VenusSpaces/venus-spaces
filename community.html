@@ -1,46 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Venus — Community</title>
+  <title>Venus Community</title>
   <style>
     :root {
-      --bg-color: #111116;
-      --bg-glow: radial-gradient(circle at 50% -10%, rgba(139, 92, 246, 0.22), transparent 55%);
-      --card-bg: #181820;
-      --card-hover: #1f1f29;
-      --border-color: #282834;
-      --border-hover: #5b4694;
-      --text-primary: #f3f4f6;
-      --text-secondary: #9ca3af;
-      --accent-bar: #8b5cf6;
-      --badge-bg: rgba(139, 92, 246, 0.16);
-      --badge-text: #c4b5fd;
-      --wip-bg: rgba(245, 158, 11, 0.12);
-      --wip-border: rgba(245, 158, 11, 0.3);
-      --wip-text: #fbbf24;
-      --dashed-border: #3f3f52;
-      --divider: rgba(255, 255, 255, 0.07);
+      --bg: #0b0a12;
+      --bg-panel: rgba(20, 17, 34, 0.86);
+      --bg-card: rgba(25, 21, 43, 0.9);
+      --border: rgba(167, 139, 250, 0.22);
+      --text: #f4f1ff;
+      --muted: #a69ec4;
+      --accent-1: #c084fc;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --success: #34d399;
     }
 
-    [data-theme="light"] {
-      --bg-color: #f3f5f8;
-      --bg-glow: none;
-      --card-bg: #e7ecf2;
-      --card-hover: #dde4ed;
-      --border-color: #cfd8e3;
-      --border-hover: #3b82f6;
-      --text-primary: #111827;
-      --text-secondary: #4b5563;
-      --accent-bar: #2563eb;
-      --badge-bg: rgba(37, 99, 235, 0.12);
-      --badge-text: #1d4ed8;
-      --wip-bg: rgba(217, 119, 6, 0.1);
-      --wip-border: rgba(217, 119, 6, 0.3);
-      --wip-text: #b45309;
-      --dashed-border: #60a5fa;
-      --divider: rgba(17, 24, 39, 0.08);
+    body.light {
+      --bg: #f6f4ff;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --border: rgba(109, 40, 217, 0.18);
+      --text: #181326;
+      --muted: #5c5475;
+      --accent-1: #9333ea;
+      --accent-2: #4f46e5;
     }
 
     * {
@@ -50,363 +36,710 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg-color);
-      background-image: var(--bg-glow);
-      background-repeat: no-repeat;
-      color: var(--text-primary);
       min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.16), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
       line-height: 1.5;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      display: flex;
+      flex-direction: column;
     }
 
     .container {
-      max-width: 1040px;
+      width: min(1040px, 92vw);
       margin: 0 auto;
-      padding: 2rem 1.5rem 4rem;
     }
 
     header {
+      padding: 20px 0 8px;
+    }
+
+    .nav {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 2.5rem;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 10px;
       font-weight: 700;
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+      color: var(--text);
       text-decoration: none;
-      color: var(--text-primary);
     }
 
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .nav-btn,
-    .theme-btn {
-      background: var(--card-bg);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 0.45rem 0.85rem;
+    .brand-badge {
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
     }
 
-    .nav-btn:hover,
-    .theme-btn:hover {
-      border-color: var(--border-hover);
-      background: var(--card-hover);
-    }
-
-    /* Subtle Work-in-Progress Notice */
-    .wip-banner {
+    .nav-links {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      background: var(--wip-bg);
-      border: 1px solid var(--wip-border);
-      color: var(--wip-text);
-      padding: 0.7rem 1rem;
-      border-radius: 9px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      margin-bottom: 2.25rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .wip-dot {
+    .nav-links a,
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .btn-ghost:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.12);
+    }
+
+    .nav-links a.active {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.16);
+    }
+
+    .auth-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(192, 132, 252, 0.15);
+      border: 1px solid var(--border);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .user-pill:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.25);
+    }
+
+    .btn-grad {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-grad:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-grad:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    main {
+      flex: 1;
+      padding: 18px 0 36px;
+    }
+
+    .preview-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.35);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 28px;
+    }
+
+    body.light .preview-banner {
+      color: #92400e;
+      background: rgba(254, 243, 199, 0.9);
+      border-color: rgba(217, 119, 6, 0.3);
+    }
+
+    .dot {
       width: 8px;
       height: 8px;
-      border-radius: 50%;
-      background-color: currentColor;
+      border-radius: 999px;
+      background: #f59e0b;
       flex-shrink: 0;
     }
 
-    .hero {
-      margin-bottom: 2.75rem;
-    }
-
-    .hero h1 {
-      font-size: 2.2rem;
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 2.9rem);
       font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
 
-    .hero p {
-      color: var(--text-secondary);
+    .subtitle {
+      color: var(--muted);
       font-size: 1rem;
-      max-width: 540px;
-    }
-
-    .section {
-      margin-bottom: 2.75rem;
+      margin-bottom: 30px;
     }
 
     .section-title {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      font-size: 1.18rem;
+      gap: 10px;
+      font-size: 1.15rem;
       font-weight: 700;
-      margin-bottom: 1.15rem;
+      margin-bottom: 16px;
     }
 
     .section-title::before {
       content: "";
-      display: inline-block;
-      width: 4px;
-      height: 1.15em;
-      background-color: var(--accent-bar);
-      border-radius: 2px;
+      width: 3px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent-1);
     }
 
-    .grid {
+    .spaces-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
 
-    .card {
+    .space-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 1.25rem;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      background-color: var(--card-hover);
-      border-color: var(--border-hover);
-    }
-
-    .card.dashed {
+    .space-card.dashed {
       border-style: dashed;
-      border-color: var(--dashed-border);
-      opacity: 0.78;
+      opacity: 0.9;
     }
 
-    .card.dashed:hover {
-      opacity: 0.95;
-      transform: none;
-      border-color: var(--dashed-border);
-      background-color: var(--card-bg);
+    .space-card:hover {
+      border-color: var(--accent-1);
+      transform: translateY(-2px);
     }
 
-    .card-top {
+    .space-top {
       display: flex;
       align-items: flex-start;
-      gap: 1rem;
+      gap: 14px;
     }
 
-    .app-icon {
+    .space-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      background: rgba(129, 140, 248, 0.25);
+      border: 1px solid var(--border);
       flex-shrink: 0;
-      width: 42px;
-      height: 42px;
-      border-radius: 6px;
+    }
+
+    .space-icon.yt {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .space-head {
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 1.15rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
     }
 
-    .card-info h3 {
+    .space-head h3 {
       font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 0.25rem;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.45rem;
     }
 
-    .card-info p {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    .tag {
+    .pill {
       font-size: 0.68rem;
       font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0.12rem 0.45rem;
-      border-radius: 4px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--accent-1);
     }
 
-    .tag.wip {
-      background: var(--wip-bg);
-      color: var(--wip-text);
+    .pill.live {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
     }
 
-    .card-footer {
-      margin-top: 1.05rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--divider);
-      font-size: 0.8rem;
+    .pill.wip {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+    }
+
+    .space-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .space-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
+      color: var(--accent-1);
     }
 
-    .card:hover .card-footer {
-      color: var(--text-primary);
+    .space-footer a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    .card.dashed:hover .card-footer {
-      color: var(--text-secondary);
+    .space-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .space-footer.muted {
+      color: var(--muted);
+      font-weight: 500;
     }
 
     footer {
       text-align: center;
-      margin-top: 4rem;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+      padding: 24px 0 32px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    dialog.auth-dialog {
+      margin: auto;
+      width: min(410px, 92vw);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0;
+      background: #141122;
+      color: #f4f1ff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    dialog.auth-dialog::backdrop {
+      background: rgba(6, 5, 12, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.18);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #d6cff0;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
     }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <header>
-      <a href="index.html" class="brand">
-        <div class="brand-icon">V</div>
+  <header class="container">
+    <nav class="nav">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">V</span>
         <span>Venus</span>
       </a>
-      <div class="header-actions">
-        <a href="index.html" class="nav-btn">&larr; Home</a>
-        <a href="videoshomepage.html" class="nav-btn">Videos</a>
-        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☀️ Light Mode</button>
-      </div>
-    </header>
 
-    <div class="wip-banner">
-      <span class="wip-dot"></span>
+      <div class="nav-links">
+        <a href="index.html">← Home</a>
+        <a href="videoshomepage.html">Videos</a>
+        <a href="profile.html">Profile</a>
+        <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
+      </div>
+
+      <div class="auth-slot" id="authSlot"></div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="preview-banner">
+      <span class="dot"></span>
       <span>Early preview — the Discord is open, and more community features are still being wired up.</span>
     </div>
 
-    <section class="hero">
-      <h1>Venus Community</h1>
-      <p>The main hangout spot while the rest of Venus is being put together.</p>
-    </section>
+    <h1>Venus Community</h1>
+    <p class="subtitle">The main hangout spot while the rest of Venus is being put together.</p>
 
-    <section class="section">
-      <h2 class="section-title">Spaces</h2>
-      <div class="grid">
+    <div class="section-title">Spaces</div>
 
-        <!-- Finished / Active Card -->
-        <a href="https://discord.gg/pTSVbqVk" target="_blank" rel="noopener" class="card">
-          <div class="card-top">
-            <div class="app-icon" style="background-color: #5865F2;">V</div>
-            <div class="card-info">
-              <h3>Venus Discord <span class="tag">Open</span></h3>
-              <p>Main server for chatting, voice calls, announcements, and hanging out.</p>
+    <section class="spaces-grid">
+      <article class="space-card">
+        <div class="space-top">
+          <div class="space-icon">V</div>
+          <div>
+            <div class="space-head">
+              <h3>Venus Discord</h3>
+              <span class="pill">OPEN</span>
             </div>
+            <p>Main server for chatting, voice calls, announcements, and hanging out.</p>
           </div>
-          <div class="card-footer">Join Server &rarr;</div>
-        </a>
-
-        <!-- Active YouTube Card -->
-        <a href="https://www.youtube.com/@VenusSpaces" target="_blank" rel="noopener" class="card">
-          <div class="card-top">
-            <div class="app-icon" style="background-color: #FF0000;">▶</div>
-            <div class="card-info">
-              <h3>Venus YouTube <span class="tag">Live</span></h3>
-              <p>Official @VenusSpaces channel for Venus Videos, builds, and updates.</p>
-            </div>
-          </div>
-          <div class="card-footer">Watch on YouTube &rarr;</div>
-        </a>
-
-        <!-- WIP Dashed Card -->
-        <div class="card dashed">
-          <div class="card-top">
-            <div class="app-icon" style="background-color: #3f3f46;">V</div>
-            <div class="card-info">
-              <h3>Rules &amp; Info <span class="tag wip">WIP</span></h3>
-              <p>Guidelines, roles breakdown, and server info page—currently being written.</p>
-            </div>
-          </div>
-          <div class="card-footer">In Progress</div>
         </div>
+        <div class="space-footer">
+          <a href="https://discord.gg/zBH95hVEsY" target="_blank" rel="noopener noreferrer">Join Server →</a>
+        </div>
+      </article>
 
-        <!-- Coming Soon Dashed Card -->
-        <div class="card dashed">
-          <div class="card-top">
-            <div class="app-icon" style="background-color: #3f3f46;">M</div>
-            <div class="card-info">
+      <article class="space-card">
+        <div class="space-top">
+          <div class="space-icon yt">▶</div>
+          <div>
+            <div class="space-head">
+              <h3>Venus YouTube</h3>
+              <span class="pill live">LIVE</span>
+            </div>
+            <p>Official @VenusSpaces channel for Venus Videos, builds, and updates.</p>
+          </div>
+        </div>
+        <div class="space-footer">
+          <a href="https://www.youtube.com/@VenusSpaces" target="_blank" rel="noopener noreferrer">Watch on YouTube →</a>
+        </div>
+      </article>
+
+      <article class="space-card">
+        <div class="space-top">
+          <div class="space-icon">V</div>
+          <div>
+            <div class="space-head">
+              <h3>Rules &amp; Info</h3>
+              <span class="pill wip">WIP</span>
+            </div>
+            <p>Guidelines, roles breakdown, and server info page—currently being written.</p>
+          </div>
+        </div>
+        <div class="space-footer muted">In Progress</div>
+      </article>
+
+      <article class="space-card">
+        <div class="space-top">
+          <div class="space-icon">B</div>
+          <div>
+            <div class="space-head">
+              <h3>Memes &amp; Chaos</h3>
+              <span class="pill">89% VOL</span>
+            </div>
+            <p>Late-night clips, cursed game moments, and Bob the Building energy.</p>
+          </div>
+        </div>
+        <div class="space-footer">
+          <a href="videoshomepage.html">See Clips →</a>
+        </div>
+      </article>
+
+      <article class="space-card dashed">
+        <div class="space-top">
+          <div class="space-icon">M</div>
+          <div>
+            <div class="space-head">
               <h3>More Coming Soon!</h3>
-              <p>Extra community spaces and web tools will land here once they're ready.</p>
             </div>
+            <p>Extra community spaces and web tools will land here once they're ready.</p>
           </div>
-          <div class="card-footer">Planned</div>
         </div>
-
-      </div>
+        <div class="space-footer muted">Planned</div>
+      </article>
     </section>
+  </main>
 
-    <footer>
-      &copy; 2026 Venus
-    </footer>
-  </div>
+  <footer>© 2026 Venus</footer>
 
-  <script>
-    const toggleBtn = document.getElementById('themeToggle');
-    const htmlEl = document.documentElement;
+  <dialog class="auth-dialog" id="authDialog">
+    <div class="modal-head">
+      <h2 style="font-size: 1.05rem;">Venus Account</h2>
+      <button type="button" class="btn-ghost" id="closeAuthBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabSignin">Sign In</button>
+        <button type="button" class="tab-btn" id="tabSignup">Create Account</button>
+      </div>
 
-    const savedTheme = localStorage.getItem('venus-theme') || 'dark';
-    setTheme(savedTheme);
+      <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn-grad" id="authSubmitBtn">Sign In</button>
+        <div class="status" id="authStatus" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
 
-    toggleBtn.addEventListener('click', () => {
-      const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      setTheme(nextTheme);
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://vmuaqapaaoqiotsccvab.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oAgHFaTxghqI0rMNJ6m4fg_74Hhu2XT";
+
+    const isConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.trim().length > 0;
+
+    const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      themeBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
     });
 
-    function setTheme(theme) {
-      htmlEl.setAttribute('data-theme', theme);
-      localStorage.setItem('venus-theme', theme);
-      toggleBtn.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    const authSlot = document.getElementById("authSlot");
+    const authDialog = document.getElementById("authDialog");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const tabSignin = document.getElementById("tabSignin");
+    const tabSignup = document.getElementById("tabSignup");
+    const authForm = document.getElementById("authForm");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authStatus = document.getElementById("authStatus");
+
+    let mode = "signin";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      tabSignin.classList.toggle("active", mode === "signin");
+      tabSignup.classList.toggle("active", mode === "signup");
+      authSubmitBtn.textContent = mode === "signin" ? "Sign In" : "Create Account";
+      authStatus.textContent = "";
+      authStatus.classList.remove("error");
+    }
+
+    tabSignin.addEventListener("click", () => setMode("signin"));
+    tabSignup.addEventListener("click", () => setMode("signup"));
+    closeAuthBtn.addEventListener("click", () => authDialog.close());
+    authDialog.addEventListener("click", (e) => {
+      if (e.target === authDialog) authDialog.close();
+    });
+
+    function openAuthModal(initialMode = "signin") {
+      setMode(initialMode);
+      authDialog.showModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function fetchUsername(userId) {
+      if (!supabase || !userId) return "";
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) return "";
+      return data?.username || "";
+    }
+
+    function renderLoggedOut() {
+      authSlot.innerHTML = `
+        <button type="button" class="btn-ghost" id="openSigninBtn">Sign In</button>
+        <button type="button" class="btn-grad" id="openSignupBtn">Sign Up</button>
+      `;
+      document.getElementById("openSigninBtn").addEventListener("click", () => openAuthModal("signin"));
+      document.getElementById("openSignupBtn").addEventListener("click", () => openAuthModal("signup"));
+    }
+
+    async function renderLoggedIn(user) {
+      const username = await fetchUsername(user.id);
+      const fallback = user.email ? user.email.split("@")[0] : "Member";
+      const label = username || fallback;
+      const safeLabel = escapeHtml(label);
+
+      authSlot.innerHTML = `
+        <a class="user-pill" href="profile.html" title="Open profile">@${safeLabel}</a>
+        <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
+      `;
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (supabase) await supabase.auth.signOut();
+        renderLoggedOut();
+      });
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) return;
+
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+
+      authStatus.classList.remove("error");
+      authSubmitBtn.disabled = true;
+      authStatus.textContent = mode === "signin" ? "Signing in..." : "Creating account...";
+
+      try {
+        if (mode === "signin") {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          authDialog.close();
+          if (data.user) await renderLoggedIn(data.user);
+        } else {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: "https://venus-spaces.online/community.html"
+            }
+          });
+          if (error) throw error;
+          if (data.session?.user) {
+            authDialog.close();
+            await renderLoggedIn(data.session.user);
+          } else {
+            authStatus.textContent = "Account created! Check your email to confirm.";
+          }
+        }
+      } catch (err) {
+        authStatus.textContent = err.message || "Authentication failed.";
+        authStatus.classList.add("error");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    renderLoggedOut();
+
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) await renderLoggedIn(data.session.user);
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) await renderLoggedIn(session.user);
+        else renderLoggedOut();
+      });
     }
   </script>
-
 </body>
 </html>
