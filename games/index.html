@@ -119,7 +119,7 @@
           class="order-2 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-purple-950/65 px-3.5 py-2 text-xs font-semibold text-purple-100 sm:order-3 sm:text-sm"
         >
           <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-          <span id="rosterCountText">1 / 10 Slots Ready</span>
+          <span id="rosterCountText">8 / 10 Slots Ready</span>
         </div>
       </div>
 
@@ -188,17 +188,24 @@
             </button>
             <button
               type="button"
-              data-category="Puzzle"
+              data-category="Physics"
               class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
             >
-              Puzzle
+              Physics
             </button>
             <button
               type="button"
-              data-category="Platformer"
+              data-category="Arena"
               class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
             >
-              Platformer
+              Arena
+            </button>
+            <button
+              type="button"
+              data-category="3D"
+              class="category-filter-btn min-h-[38px] rounded-xl border border-purple-400/15 bg-space-850/80 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-300/35 hover:text-white"
+            >
+              3D
             </button>
           </div>
         </div>
@@ -216,7 +223,7 @@
           </div>
 
           <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            10 Launch Slots. Built for Fast Sessions.
+            Browser Games. Built for Fast Sessions.
           </h1>
 
           <p class="mt-2.5 text-sm leading-relaxed text-purple-200/80 sm:text-base">
@@ -227,11 +234,11 @@
         <!-- Compact Roadmap Summary Card -->
         <div class="grid shrink-0 grid-cols-2 gap-3 rounded-2xl border border-purple-400/15 bg-space-950/75 p-4 text-center sm:min-w-[240px]">
           <div>
-            <div id="heroReadyCount" class="text-xl font-extrabold text-emerald-300 sm:text-2xl">1</div>
+            <div id="heroReadyCount" class="text-xl font-extrabold text-emerald-300 sm:text-2xl">8</div>
             <div class="mt-0.5 text-[11px] font-medium text-purple-300/75">Ready to Play</div>
           </div>
           <div class="border-l border-purple-400/10 pl-3">
-            <div id="heroUpcomingCount" class="text-xl font-extrabold text-purple-300 sm:text-2xl">9</div>
+            <div id="heroUpcomingCount" class="text-xl font-extrabold text-purple-300 sm:text-2xl">2</div>
             <div class="mt-0.5 text-[11px] font-medium text-purple-300/75">Coming Soon</div>
           </div>
         </div>
@@ -282,7 +289,7 @@
           aria-controls="suggestedPathsPanel"
           class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-purple-400/25 bg-space-850/90 px-4 py-2 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-400/50 hover:bg-space-800 hover:text-white sm:text-sm"
         >
-          <span>Suggested /games/ Paths</span>
+          <span>/games/ File Paths</span>
           <span id="pathsToggleArrow" aria-hidden="true">▾</span>
         </button>
       </div>
@@ -291,7 +298,7 @@
       <div id="suggestedPathsPanel" class="mt-4 hidden border-t border-purple-400/15 pt-4">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-purple-300/75">
-            Recommended /games/ Structure
+            Active /games/ Roster Paths
           </span>
           <button
             id="copyPathsBtn"
@@ -340,102 +347,102 @@
         },
         {
           slot: 2,
-          title: 'Neon Snake',
-          status: 'coming-soon',
+          title: 'Flappy Bird',
+          status: 'ready',
           category: 'Arcade',
-          suggestedPath: './neon-snake.html',
-          href: './neon-snake.html',
+          suggestedPath: './flappy-bird.html',
+          href: './flappy-bird.html',
           description:
-            'Classic grid snake with speed ramps, wall or wrap-around toggle, and local high-score tracking.',
-          tags: ['snake', 'arcade', 'high score'],
+            'Classic one-tap pipe-dodging arcade action built for instant restarts and quick high-score chases.',
+          tags: ['flappy', 'arcade', 'one-tap'],
         },
         {
           slot: 3,
-          title: 'Brick Breaker',
-          status: 'coming-soon',
+          title: 'Geometry Dash',
+          status: 'ready',
           category: 'Arcade',
-          suggestedPath: './brick-breaker.html',
-          href: './brick-breaker.html',
+          suggestedPath: './geometry-dash.html',
+          href: './geometry-dash.html',
           description:
-            'Fast paddle and ball action with multi-hit blocks, combos, and crisp keyboard or pointer controls.',
-          tags: ['brick breaker', 'arcade', 'paddle'],
+            'Rhythm-timed jumping and spike-dodging runs in a fast Scratch-powered browser webport.',
+          tags: ['geometry dash', 'rhythm', 'scratch'],
         },
         {
           slot: 4,
-          title: '2048',
-          status: 'coming-soon',
-          category: 'Puzzle',
-          suggestedPath: './2048.html',
-          href: './2048.html',
+          title: 'Google Dino',
+          status: 'ready',
+          category: 'Arcade',
+          suggestedPath: './google-dino.html',
+          href: './google-dino.html',
           description:
-            'Slide and merge numbered tiles with smooth animations, keyboard and swipe controls, and best-tile saves.',
-          tags: ['2048', 'puzzle', 'tiles'],
+            'Endless desert runner with escalating speed, cacti jumps, and pterodactyl dodges.',
+          tags: ['dino', 'runner', 'endless'],
         },
         {
           slot: 5,
-          title: 'Minesweeper',
-          status: 'coming-soon',
-          category: 'Puzzle',
-          suggestedPath: './minesweeper.html',
-          href: './minesweeper.html',
+          title: 'Happy Wheels',
+          status: 'ready',
+          category: 'Physics',
+          suggestedPath: './happy-wheels.html',
+          href: './happy-wheels.html',
           description:
-            'Classic mine-flagging deduction puzzles across compact, standard, and challenge grids.',
-          tags: ['minesweeper', 'puzzle', 'logic'],
+            'Chaotic ragdoll obstacle courses and physics-driven vehicle runs.',
+          tags: ['physics', 'ragdoll', 'obstacle'],
         },
         {
           slot: 6,
-          title: 'Reflex Blitz',
-          status: 'coming-soon',
-          category: 'Arcade',
-          suggestedPath: './reflex-blitz.html',
-          href: './reflex-blitz.html',
+          title: 'Hole.io',
+          status: 'ready',
+          category: 'Arena',
+          suggestedPath: './hole-io.html',
+          href: './hole-io.html',
           description:
-            'Short reaction and target-hit rounds built for quick between-video bursts.',
-          tags: ['reflex', 'reaction', 'targets'],
+            'Grow your black hole by swallowing props and outsizing rivals before the timer runs out.',
+          tags: ['arena', 'black hole', 'arcade'],
         },
         {
           slot: 7,
-          title: 'Sky Hopper',
-          status: 'coming-soon',
-          category: 'Platformer',
-          suggestedPath: './sky-hopper.html',
-          href: './sky-hopper.html',
+          title: 'Super Mario 64',
+          status: 'ready',
+          category: '3D',
+          suggestedPath: './sm-64.html',
+          href: './sm-64.html',
           description:
-            'Vertical and side-scrolling platforming climbs with moving ledges and instant retries.',
-          tags: ['platformer', 'jump', 'climb'],
+            'Classic 3D platforming exploration and movement straight in the browser.',
+          tags: ['3d', 'platformer', 'retro'],
         },
         {
           slot: 8,
-          title: 'Rhythm Tap',
-          status: 'coming-soon',
+          title: 'Space Waves',
+          status: 'ready',
           category: 'Arcade',
-          suggestedPath: './rhythm-tap.html',
-          href: './rhythm-tap.html',
+          suggestedPath: './space-waves.html',
+          href: './space-waves.html',
           description:
-            'Timing and beat-lane tapping challenge with streak multipliers and precision scoring.',
-          tags: ['rhythm', 'timing', 'streak'],
+            'Tight wave-lane navigation through shifting hazards with fast reflex resets.',
+          tags: ['wave', 'reflex', 'arcade'],
         },
         {
           slot: 9,
-          title: 'Orbit Pong',
+          title: 'Slot 09',
           status: 'coming-soon',
           category: 'Arcade',
-          suggestedPath: './orbit-pong.html',
-          href: './orbit-pong.html',
+          suggestedPath: './slot-09.html',
+          href: './slot-09.html',
           description:
-            'Fast rally arcade duel with escalating ball speed and clean responsive controls.',
-          tags: ['pong', 'arcade', 'rally'],
+            'Reserved launch slot for the next browser port or custom Venus mini-game.',
+          tags: ['upcoming', 'arcade'],
         },
         {
           slot: 10,
-          title: 'Dungeon Dash',
+          title: 'Slot 10',
           status: 'coming-soon',
-          category: 'Platformer',
-          suggestedPath: './dungeon-dash.html',
-          href: './dungeon-dash.html',
+          category: 'Arcade',
+          suggestedPath: './slot-10.html',
+          href: './slot-10.html',
           description:
-            'Quick room-to-room dash platformer with hazard timing, checkpoints, and speedrun timers.',
-          tags: ['dungeon', 'platformer', 'dash'],
+            'Reserved launch slot for future updates and community requests.',
+          tags: ['upcoming', 'arcade'],
         },
       ];
 
