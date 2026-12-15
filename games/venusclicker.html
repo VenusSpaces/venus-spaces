@@ -357,7 +357,7 @@
             Ascension Altar
           </h2>
           <p class="mt-1 text-xs text-purple-200/75 sm:text-sm">
-            Ascend at <span class="font-semibold text-amber-300">1.00B</span> total Venus earned to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span> and OP permanent upgrades.
+            Ascend at <span class="font-semibold text-amber-300">1.00B</span> total Venus earned to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span> and permanent star upgrades.
           </p>
         </div>
 
@@ -392,10 +392,10 @@
         </button>
       </div>
 
-      <!-- OP Ascension Upgrades List -->
+      <!-- Ascension Upgrades List -->
       <div class="mt-5">
         <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">
-          OP Star Upgrades
+          Star Upgrades
         </h3>
         <div id="starUpgradesList" class="mt-3 flex flex-col gap-3">
           <!-- Populated dynamically -->
@@ -687,43 +687,43 @@
         },
       ];
 
-      // OP Ascension Upgrades (bought with Star Points ★)
+      // Ascension Upgrades (bought with Star Points ★) — balanced scaling
       const STAR_UPGRADE_DEFS = [
         {
           id: 'astral_overdrive',
           name: 'Astral Overdrive',
-          description: 'OP: Multiplies ALL Venus production (click & CPS) by 2.5x per level.',
+          description: 'Multiplies ALL Venus production (click & CPS) by 1.45x per level.',
           baseCost: 1,
           costStep: 1,
           maxLevel: 15,
-          formatBonus: (lvl) => `${Math.pow(2.5, lvl).toFixed(2)}x All Output`,
+          formatBonus: (lvl) => `${Math.pow(1.45, lvl).toFixed(2)}x All Output`,
         },
         {
           id: 'click_supernova',
           name: 'Click Supernova',
-          description: 'OP: Adds +20% of your Venus/sec directly to every click per level.',
+          description: 'Adds +8% of your Venus/sec directly to every click per level.',
           baseCost: 2,
           costStep: 1,
           maxLevel: 10,
-          formatBonus: (lvl) => `+${lvl * 20}% CPS to Clicks`,
+          formatBonus: (lvl) => `+${lvl * 8}% CPS to Clicks`,
         },
         {
           id: 'rebirth_overdrive',
           name: 'Rebirth Overdrive',
-          description: 'OP: Triples multiplier gained from every Rebirth (+200% per level).',
+          description: 'Increases multiplier gained from every Rebirth by +0.25x per level.',
           baseCost: 2,
           costStep: 2,
           maxLevel: 8,
-          formatBonus: (lvl) => `${1 + lvl * 2}x Rebirth Gain`,
+          formatBonus: (lvl) => `+${(0.5 + lvl * 0.25).toFixed(2)}x / Rebirth`,
         },
         {
           id: 'golden_storm',
           name: 'Golden Storm',
-          description: 'OP: Grants 8x bigger Golden Venus bursts & +1 bonus ★ per Ascension per level.',
+          description: 'Grants 3x bigger Golden Venus bursts & +1 bonus ★ per Ascension per level.',
           baseCost: 3,
           costStep: 2,
           maxLevel: 5,
-          formatBonus: (lvl) => `${Math.pow(8, lvl)}x Golden & +${lvl} ★/Asc`,
+          formatBonus: (lvl) => `${Math.pow(3, lvl)}x Golden & +${lvl} ★/Asc`,
         },
       ];
 
@@ -933,12 +933,17 @@
       }
 
       function getMilestoneBonusMultiplier() {
-        return state.claimedMilestones.length * 0.25;
+        return state.claimedMilestones.length * 0.1;
       }
 
       function getAstralOverdriveMultiplier() {
         const lvl = getStarUpgradeLevel('astral_overdrive');
-        return Math.pow(2.5, lvl);
+        return Math.pow(1.45, lvl);
+      }
+
+      function getRebirthGainAmount() {
+        const overdriveLvl = getStarUpgradeLevel('rebirth_overdrive');
+        return Number((0.5 + overdriveLvl * 0.25).toFixed(2));
       }
 
       function getEffectiveMultiplier() {
@@ -985,7 +990,7 @@
         const midasMult = 1 + midasLevel * 0.25;
 
         const supernovaLevel = getStarUpgradeLevel('click_supernova');
-        const supernovaBonus = getCps() * (supernovaLevel * 0.2);
+        const supernovaBonus = getCps() * (supernovaLevel * 0.08);
 
         const total = baseClick * getResonanceClickMultiplier() * midasMult * getEffectiveMultiplier() + supernovaBonus;
         return Math.max(1, Math.floor(total));
@@ -1000,7 +1005,7 @@
 
       function getPendingStarPoints() {
         if (state.totalVenusEarned < ASCENSION_MIN_TOTAL_VENUS) return 0;
-        const baseStars = Math.max(1, Math.floor(Math.pow(state.totalVenusEarned / ASCENSION_MIN_TOTAL_VENUS, 0.32)));
+        const baseStars = Math.max(1, Math.floor(Math.sqrt(state.totalVenusEarned / ASCENSION_MIN_TOTAL_VENUS)));
         const goldenStormBonus = getStarUpgradeLevel('golden_storm');
         return baseStars + goldenStormBonus;
       }
@@ -1008,30 +1013,50 @@
       // =========================================================================
       // Formatting & UI Feedback Helpers
       // =========================================================================
-      function formatNumber(num) {
+      const NUMBER_SUFFIXES = [
+        { value: 1e33, suffix: 'Dc' },
+        { value: 1e30, suffix: 'No' },
+        { value: 1e27, suffix: 'Oc' },
+        { value: 1e24, suffix: 'Sp' },
+        { value: 1e21, suffix: 'Sx' },
+        { value: 1e18, suffix: 'Qi' },
+        { value: 1e15, suffix: 'Qa' },
+        { value: 1e12, suffix: 'T' },
+        { value: 1e9, suffix: 'B' },
+        { value: 1e6, suffix: 'M' },
+      ];
+
+      function formatScaledValue(num, allowDecimals = false) {
         const safe = Number.isFinite(num) ? Math.max(0, num) : 0;
+        if (safe === 0) return '0';
+
         if (safe < 1000000) {
+          if (allowDecimals && safe < 10) {
+            return Number.isInteger(safe) ? String(safe) : safe.toFixed(1);
+          }
           return Math.floor(safe).toLocaleString('en-US');
         }
-        if (safe < 1e9) {
-          return `${(safe / 1e6).toFixed(2)}M`;
+
+        for (const entry of NUMBER_SUFFIXES) {
+          if (safe >= entry.value) {
+            return `${(safe / entry.value).toFixed(2)}${entry.suffix}`;
+          }
         }
-        if (safe < 1e12) {
-          return `${(safe / 1e9).toFixed(2)}B`;
-        }
-        if (safe < 1e15) {
-          return `${(safe / 1e12).toFixed(2)}T`;
-        }
-        return `${(safe / 1e15).toFixed(2)}Qa`;
+
+        return safe.toExponential(2);
+      }
+
+      function formatNumber(num) {
+        return formatScaledValue(num, false);
       }
 
       function formatCps(cps) {
-        if (!Number.isFinite(cps) || cps <= 0) return '0';
-        if (cps < 10) return cps.toFixed(1);
-        if (cps < 1000000) return Math.floor(cps).toLocaleString('en-US');
-        if (cps < 1e9) return `${(cps / 1e6).toFixed(2)}M`;
-        if (cps < 1e12) return `${(cps / 1e9).toFixed(2)}B`;
-        return `${(cps / 1e12).toFixed(2)}T`;
+        return formatScaledValue(cps, true);
+      }
+
+      function formatMultiplier(mult) {
+        const val = Number.isFinite(mult) ? mult : 1;
+        return `${val.toFixed(2).replace(/0$/, '')}x`;
       }
 
       function showToast(message, isGold = false) {
@@ -1087,7 +1112,6 @@
       // Milestone Bonuses System
       // =========================================================================
       function checkMilestones() {
-        const cps = getCps();
         let unlockedAny = false;
 
         for (const threshold of MILESTONE_THRESHOLDS) {
@@ -1095,14 +1119,14 @@
             state.claimedMilestones.push(threshold);
             unlockedAny = true;
 
-            const bonus = Math.max(threshold * 3, Math.floor(cps * 30));
+            const bonus = Math.floor(threshold * 1.5);
             state.venus += bonus;
             state.totalVenusEarned += bonus;
 
             const centerX = window.innerWidth * 0.5;
             const centerY = window.innerHeight * 0.38;
             spawnFloatingNumber(`+${formatNumber(bonus)}`, centerX, centerY, 'milestone');
-            showToast(`Milestone ${formatNumber(threshold)}! +${formatNumber(bonus)} Venus & +0.25x Mult!`, true);
+            showToast(`Milestone ${formatNumber(threshold)}! +${formatNumber(bonus)} Venus & +0.10x Mult!`, true);
           }
         }
 
@@ -1169,8 +1193,8 @@
 
           const clickPower = getClickPower();
           const cps = getCps();
-          const stormMult = Math.pow(8, getStarUpgradeLevel('golden_storm'));
-          const bonusVenus = Math.max(50, Math.floor(Math.max(clickPower * 15, cps * 6) * stormMult));
+          const stormMult = Math.pow(3, getStarUpgradeLevel('golden_storm'));
+          const bonusVenus = Math.max(50, Math.floor(Math.max(clickPower * 12, cps * 5) * stormMult));
 
           state.venus += bonusVenus;
           state.totalVenusEarned += bonusVenus;
@@ -1305,8 +1329,7 @@
       function performRebirth() {
         if (!canRebirth()) return;
 
-        const rebirthOverdriveFactor = 1 + getStarUpgradeLevel('rebirth_overdrive') * 2;
-        const multGain = Number((0.5 * rebirthOverdriveFactor).toFixed(2));
+        const multGain = getRebirthGainAmount();
 
         state.rebirths += 1;
         state.multiplier = Number((state.multiplier + multGain).toFixed(2));
@@ -1316,7 +1339,7 @@
           state.upgrades[def.id] = 0;
         }
 
-        showToast(`Rebirth #${state.rebirths} complete! +${multGain.toFixed(1)}x multiplier`, true);
+        showToast(`Rebirth #${state.rebirths} complete! +${multGain.toFixed(2)}x multiplier`, true);
         saveState();
         renderUI();
       }
@@ -1371,7 +1394,7 @@
         if (balanceEl) balanceEl.textContent = formatNumber(state.venus);
         if (cpsEl) cpsEl.textContent = formatCps(getCps());
         if (clickEl) clickEl.textContent = formatNumber(getClickPower());
-        if (multEl) multEl.textContent = `${getEffectiveMultiplier().toFixed(2).replace(/\.00$/, '.0')}x`;
+        if (multEl) multEl.textContent = formatMultiplier(getEffectiveMultiplier());
         if (rebirthsEl) rebirthsEl.textContent = String(state.rebirths);
         if (starPointsEl) starPointsEl.textContent = `${state.starPoints} ★`;
         if (headerStarsEl) headerStarsEl.textContent = `${state.starPoints} ★`;
@@ -1413,12 +1436,11 @@
             : 'rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm';
         }
 
-        const rebirthOverdriveFactor = 1 + getStarUpgradeLevel('rebirth_overdrive') * 2;
-        const multGain = Number((0.5 * rebirthOverdriveFactor).toFixed(2));
+        const multGain = getRebirthGainAmount();
         const currMult = state.multiplier;
         const nextMult = Number((currMult + multGain).toFixed(2));
-        if (currentMultEl) currentMultEl.textContent = `${currMult.toFixed(1)}x`;
-        if (nextMultEl) nextMultEl.textContent = `${nextMult.toFixed(1)}x`;
+        if (currentMultEl) currentMultEl.textContent = formatMultiplier(currMult);
+        if (nextMultEl) nextMultEl.textContent = formatMultiplier(nextMult);
 
         if (rebirthBtn) {
           rebirthBtn.disabled = !canRebirth();
