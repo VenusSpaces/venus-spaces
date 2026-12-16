@@ -4,7 +4,7 @@
   <!-- Viewport configuration for responsive layout across desktop and mobile -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Venus Clicker — v1.4</title>
+  <title>Venus Clicker — v1.45</title>
 
   <!-- Load Inter font and Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -173,7 +173,7 @@
           Venus Clicker
         </h1>
         <span class="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/15 px-2.5 py-0.5 text-xs font-bold text-fuchsia-200">
-          v1.4
+          v1.45
         </span>
       </div>
 
@@ -262,7 +262,7 @@
 
           <!-- Subtle save indicator line -->
           <p id="saveStatusText" class="text-xs font-medium text-purple-300/60">
-            Progress auto-saved locally • Build v1.4
+            Progress auto-saved locally • Build v1.45
           </p>
         </div>
 
@@ -283,7 +283,7 @@
           </div>
 
           <p id="rebirthDescText" class="mt-2 text-xs leading-relaxed text-purple-200/75 sm:text-sm">
-            Own <span class="font-semibold text-purple-100">5 Apex Resonance</span> and <span class="font-semibold text-purple-100">10 Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.5x</span> multiplier (plus any Orbital Overclock or Rebirth Overdrive bonuses).
+            Own <span class="font-semibold text-purple-100">5 Apex Resonance</span> and <span class="font-semibold text-purple-100">10 Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.5x</span> multiplier (plus any Orbital Overclock or milestone bonuses).
           </p>
 
           <button
@@ -366,7 +366,7 @@
             Ascension Altar
           </h2>
           <p class="mt-1 text-xs text-purple-200/75 sm:text-sm">
-            Ascend at <span class="font-semibold text-amber-300">1.00B</span> total Venus earned to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span> and permanent star upgrades.
+            Ascend with at least <span class="font-semibold text-amber-300">1.00B</span> current Venus to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span> based on your current Venus and permanent star upgrades.
           </p>
         </div>
 
@@ -387,7 +387,7 @@
           <span id="modalStarPointsBalance" class="text-lg font-extrabold text-amber-300">0 ★</span>
         </div>
         <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-purple-200/75">
-          <span>Total Venus Earned: <strong id="modalTotalEarnedText" class="text-white">0</strong> / 1.00B</span>
+          <span>Current Venus: <strong id="modalCurrentVenusText" class="text-white">0</strong> / 1.00B</span>
           <span>Ascensions: <strong id="modalAscensionsCount" class="text-amber-300">0</strong></span>
         </div>
 
@@ -501,11 +501,11 @@
       // =========================================================================
       // Constants & Configuration
       // =========================================================================
-      const GAME_VERSION = '1.4';
+      const GAME_VERSION = '1.45';
       const STORAGE_KEY = 'venus_clicker_save_v1';
       const BASE_REBIRTH_APEX_REQ = 5;
       const BASE_REBIRTH_SUPERNOVA_REQ = 10;
-      const ASCENSION_MIN_TOTAL_VENUS = 1000000000; // 1.00B total Venus earned
+      const ASCENSION_MIN_VENUS = 1000000000; // 1.00B current Venus required
       const MAX_OFFLINE_SECONDS = 8 * 60 * 60; // Cap offline echo payout at 8 hours
 
       const MILESTONE_THRESHOLDS = [
@@ -1127,8 +1127,8 @@
       }
 
       function getPendingStarPoints() {
-        if (state.totalVenusEarned < ASCENSION_MIN_TOTAL_VENUS) return 0;
-        const baseStars = Math.max(1, Math.floor(Math.sqrt(state.totalVenusEarned / ASCENSION_MIN_TOTAL_VENUS)));
+        if (state.venus < ASCENSION_MIN_VENUS) return 0;
+        const baseStars = Math.max(1, Math.floor(Math.sqrt(state.venus / ASCENSION_MIN_VENUS)));
         const goldenStormBonus = getStarUpgradeLevel('golden_storm');
         return baseStars + goldenStormBonus;
       }
@@ -1534,7 +1534,7 @@
         }
         applyStarterPack();
 
-        showToast(`Ascended! Earned +${gainedStars} Star Points (★)`, true);
+        showToast(`Ascended! Earned +${formatNumber(gainedStars)} Star Points (★)`, true);
         saveState();
         renderUI();
         renderAscensionModal();
@@ -1589,8 +1589,8 @@
         if (clickEl) clickEl.textContent = formatNumber(getClickPower());
         if (multEl) multEl.textContent = formatMultiplier(getEffectiveMultiplier());
         if (rebirthsEl) rebirthsEl.textContent = String(state.rebirths);
-        if (starPointsEl) starPointsEl.textContent = `${state.starPoints} ★`;
-        if (headerStarsEl) headerStarsEl.textContent = `${state.starPoints} ★`;
+        if (starPointsEl) starPointsEl.textContent = `${formatNumber(state.starPoints)} ★`;
+        if (headerStarsEl) headerStarsEl.textContent = `${formatNumber(state.starPoints)} ★`;
 
         renderFrenzyBadge();
 
@@ -1730,7 +1730,7 @@
 
       function renderAscensionModal() {
         const starsBalEl = document.getElementById('modalStarPointsBalance');
-        const totalEarnedEl = document.getElementById('modalTotalEarnedText');
+        const currentVenusEl = document.getElementById('modalCurrentVenusText');
         const ascCountEl = document.getElementById('modalAscensionsCount');
         const gainPreviewEl = document.getElementById('ascendGainPreviewText');
         const ascendBtn = document.getElementById('performAscendBtn');
@@ -1738,10 +1738,10 @@
 
         const pendingStars = getPendingStarPoints();
 
-        if (starsBalEl) starsBalEl.textContent = `${state.starPoints} ★`;
-        if (totalEarnedEl) totalEarnedEl.textContent = formatNumber(state.totalVenusEarned);
+        if (starsBalEl) starsBalEl.textContent = `${formatNumber(state.starPoints)} ★`;
+        if (currentVenusEl) currentVenusEl.textContent = formatNumber(state.venus);
         if (ascCountEl) ascCountEl.textContent = String(state.ascensions);
-        if (gainPreviewEl) gainPreviewEl.textContent = String(pendingStars);
+        if (gainPreviewEl) gainPreviewEl.textContent = formatNumber(pendingStars);
         if (ascendBtn) ascendBtn.disabled = pendingStars <= 0;
 
         if (!listEl) return;
@@ -1849,6 +1849,10 @@
         renderBuyModeButtons();
         renderRebirthPanel();
         renderUpgradesList();
+        const ascModal = document.getElementById('ascensionModal');
+        if (ascModal && !ascModal.classList.contains('hidden')) {
+          renderAscensionModal();
+        }
       }
 
       // =========================================================================
@@ -1998,6 +2002,11 @@
 
           renderStatsOnly();
           renderUpgradeAffordability();
+
+          const ascModal = document.getElementById('ascensionModal');
+          if (ascModal && !ascModal.classList.contains('hidden')) {
+            renderAscensionModal();
+          }
 
           saveAccumulator += dtSeconds;
           if (saveAccumulator >= 5) {
