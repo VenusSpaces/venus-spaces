@@ -338,7 +338,7 @@
     <span id="toastText"></span>
   </div>
 
-  <!-- Ascension & OP Star Points Upgrades Modal -->
+  <!-- Ascension & Star Points Upgrades Modal -->
   <div
     id="ascensionModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -933,7 +933,7 @@
       }
 
       function getMilestoneBonusMultiplier() {
-        return state.claimedMilestones.length * 0.1;
+        return state.claimedMilestones.length * 0.05;
       }
 
       function getAstralOverdriveMultiplier() {
@@ -1119,14 +1119,14 @@
             state.claimedMilestones.push(threshold);
             unlockedAny = true;
 
-            const bonus = Math.floor(threshold * 1.5);
+            const bonus = Math.max(100, Math.floor(threshold * 0.25));
             state.venus += bonus;
             state.totalVenusEarned += bonus;
 
             const centerX = window.innerWidth * 0.5;
             const centerY = window.innerHeight * 0.38;
             spawnFloatingNumber(`+${formatNumber(bonus)}`, centerX, centerY, 'milestone');
-            showToast(`Milestone ${formatNumber(threshold)}! +${formatNumber(bonus)} Venus & +0.10x Mult!`, true);
+            showToast(`Milestone ${formatNumber(threshold)}! +${formatNumber(bonus)} Venus & +0.05x Mult!`, true);
           }
         }
 
