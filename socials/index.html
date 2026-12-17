@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Venus Community</title>
+  <link rel="icon" href="/Venus.png" />
   <style>
     :root {
       --bg: #0b0a12;
@@ -87,11 +88,8 @@
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #c084fc, #6366f1);
+      object-fit: cover;
+      display: block;
     }
 
     .nav-links {
@@ -288,6 +286,14 @@
       background: rgba(129, 140, 248, 0.25);
       border: 1px solid var(--border);
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .space-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .space-icon.yt {
@@ -459,16 +465,16 @@
 <body>
   <header class="container">
     <nav class="nav">
-      <a class="brand" href="index.html">
-        <span class="brand-badge">V</span>
+      <a class="brand" href="/">
+        <img class="brand-badge" src="/Venus.png" alt="Venus logo" />
         <span>Venus</span>
       </a>
 
       <div class="nav-links">
-        <a href="index.html">← Home</a>
-        <a href="videoshomepage.html">Videos</a>
+        <a href="/">← Home</a>
+        <a href="/videos/">Videos</a>
         <a href="/games/">Games</a>
-        <a href="profile.html">Profile</a>
+        <a href="/profile/">Profile</a>
         <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
       </div>
 
@@ -490,7 +496,7 @@
     <section class="spaces-grid">
       <article class="space-card">
         <div class="space-top">
-          <div class="space-icon">V</div>
+          <div class="space-icon"><img src="/Venus.png" alt="Venus Discord icon" /></div>
           <div>
             <div class="space-head">
               <h3>Venus Discord</h3>
@@ -522,7 +528,7 @@
 
       <article class="space-card">
         <div class="space-top">
-          <div class="space-icon">V</div>
+          <div class="space-icon"><img src="/Venus.png" alt="Venus Rules icon" /></div>
           <div>
             <div class="space-head">
               <h3>Rules &amp; Info</h3>
@@ -546,7 +552,7 @@
           </div>
         </div>
         <div class="space-footer">
-          <a href="videoshomepage.html">See Clips →</a>
+          <a href="/videos/">See Clips →</a>
         </div>
       </article>
 
@@ -680,7 +686,7 @@
       const safeLabel = escapeHtml(label);
 
       authSlot.innerHTML = `
-        <a class="user-pill" href="profile.html" title="Open profile">@${safeLabel}</a>
+        <a class="user-pill" href="/profile/" title="Open profile">@${safeLabel}</a>
         <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
       `;
 
@@ -712,7 +718,7 @@
             email,
             password,
             options: {
-              emailRedirectTo: "https://venus-spaces.online/community.html"
+              emailRedirectTo: "https://venus-spaces.online/socials/"
             }
           });
           if (error) throw error;
