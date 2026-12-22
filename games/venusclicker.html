@@ -4,12 +4,13 @@
   <!-- Viewport configuration for responsive layout across desktop and mobile -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Venus Clicker — v1.45</title>
+  <title>Venus Clicker — v1.5</title>
+  <link rel="icon" type="image/png" href="../Venus.png" />
 
   <!-- Load Inter font and Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
 
   <script>
@@ -43,9 +44,9 @@
             },
           },
           boxShadow: {
-            'orb-glow': '0 0 45px rgba(168, 85, 247, 0.35), 0 0 90px rgba(129, 140, 248, 0.18), inset 0 0 28px rgba(255, 255, 255, 0.25)',
-            'golden-glow': '0 0 26px rgba(250, 204, 21, 0.65), 0 0 54px rgba(245, 158, 11, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.65)',
-            'card-glow': '0 12px 32px -12px rgba(4, 2, 12, 0.75)',
+            'orb-glow': '0 0 56px rgba(168, 85, 247, 0.42), 0 0 112px rgba(129, 140, 248, 0.2), 0 0 28px rgba(217, 70, 239, 0.2)',
+            'golden-glow': '0 0 28px rgba(250, 204, 21, 0.72), 0 0 60px rgba(245, 158, 11, 0.38), inset 0 0 14px rgba(255, 255, 255, 0.7)',
+            'card-glow': '0 14px 36px -14px rgba(4, 2, 12, 0.85)',
           },
         },
       },
@@ -53,49 +54,145 @@
   </script>
 
   <style>
-    /* Subtle indigo space grid background */
+    :root {
+      --panel-border: rgba(192, 132, 252, 0.16);
+      --panel-bg: rgba(13, 9, 29, 0.84);
+    }
+
     body {
       background-color: #070510;
       background-image:
-        radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.1), transparent 45%),
-        linear-gradient(to right, rgba(139, 92, 246, 0.065) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(139, 92, 246, 0.065) 1px, transparent 1px);
-      background-size: auto, auto, 36px 36px, 36px 36px;
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.2), transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(217, 70, 239, 0.14), transparent 44%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.12), transparent 52%),
+        linear-gradient(to right, rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.055) 1px, transparent 1px);
+      background-size: auto, auto, auto, 38px 38px, 38px 38px;
       color: #f3e8ff;
       overflow-x: hidden;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Main interactive squared Venus block styling */
+    /* Ambient starfield canvas behind UI */
+    #starfieldCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.78;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px -14px rgba(4, 2, 12, 0.85);
+    }
+
+    .clicker-stage {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(217, 70, 239, 0.16), transparent 58%),
+        linear-gradient(180deg, rgba(22, 14, 48, 0.92) 0%, rgba(11, 7, 25, 0.88) 100%);
+    }
+
+    /* Floating orbital halo around Venus.png */
+    .orbit-ring {
+      position: relative;
+      padding: 10px;
+      border-radius: 2.75rem;
+      background: linear-gradient(135deg, rgba(216, 180, 254, 0.35), rgba(217, 70, 239, 0.12), rgba(99, 102, 241, 0.35));
+      box-shadow: 0 0 64px rgba(168, 85, 247, 0.28);
+    }
+
+    .orbit-ring::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 3.15rem;
+      border: 1px dashed rgba(216, 180, 254, 0.28);
+      pointer-events: none;
+      animation: orbitSpin 28s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main interactive Venus.png clicker */
     .venus-orb {
-      background: radial-gradient(circle at 32% 28%, #e9d5ff 0%, #c4b5fd 28%, #8b5cf6 68%, #4c1d95 100%);
-      transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition:
+        transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms ease,
+        filter 180ms ease;
       touch-action: manipulation;
     }
 
-    .venus-orb:hover {
-      box-shadow: 0 0 55px rgba(192, 132, 252, 0.5), 0 0 105px rgba(217, 70, 239, 0.24), inset 0 0 32px rgba(255, 255, 255, 0.35);
+    .venus-orb::before {
+      content: '';
+      position: absolute;
+      inset: -16%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.26) 0%, rgba(217, 70, 239, 0.08) 50%, transparent 74%);
+      pointer-events: none;
+      animation: haloPulse 3.6s ease-in-out infinite;
     }
 
-    .venus-orb.is-pressed {
-      transform: scale(0.94);
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .venus-orb:hover {
+      box-shadow:
+        0 0 64px rgba(192, 132, 252, 0.55),
+        0 0 124px rgba(217, 70, 239, 0.28);
+    }
+
+    /* Click ripple ring */
+    @keyframes clickRipple {
+      0% {
+        opacity: 0.75;
+        transform: translate(-50%, -50%) scale(0.35);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.65);
+      }
+    }
+
+    .click-ripple {
+      position: fixed;
+      width: 140px;
+      height: 140px;
+      border-radius: 9999px;
+      border: 2px solid rgba(216, 180, 254, 0.75);
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 35;
+      animation: clickRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* Floating click & bonus numbers */
     @keyframes floatUpFade {
       0% {
         opacity: 1;
-        transform: translate(-50%, 0) scale(0.95);
+        transform: translate(-50%, 0) scale(0.94);
       }
-      25% {
+      22% {
         opacity: 1;
-        transform: translate(-50%, -18px) scale(1.05);
+        transform: translate(-50%, -18px) scale(1.06);
       }
       100% {
         opacity: 0;
-        transform: translate(-50%, -68px) scale(0.98);
+        transform: translate(-50%, -72px) scale(0.98);
       }
     }
 
@@ -103,9 +200,9 @@
       position: fixed;
       pointer-events: none;
       font-weight: 800;
-      z-index: 40;
-      animation: floatUpFade 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      z-index: 42;
+      animation: floatUpFade 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
     }
 
     /* Drifting Golden Venus styling */
@@ -117,8 +214,8 @@
       height: 66px;
       border-radius: 9999px;
       background: radial-gradient(circle at 30% 28%, #fef9c3 0%, #facc15 42%, #d97706 82%, #78350f 100%);
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.72), 0 0 60px rgba(245, 158, 11, 0.38), inset 0 0 14px rgba(255, 255, 255, 0.7);
-      z-index: 45;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.75), 0 0 60px rgba(245, 158, 11, 0.4), inset 0 0 14px rgba(255, 255, 255, 0.7);
+      z-index: 46;
       cursor: pointer;
       touch-action: manipulation;
       display: flex;
@@ -128,83 +225,131 @@
     }
 
     .golden-venus-orb:active {
-      filter: brightness(1.1);
+      filter: brightness(1.14);
     }
 
-    /* Custom subtle scrollbar for upgrade list on desktop */
-    .upgrade-scroll::-webkit-scrollbar {
+    /* Smooth modal transitions with strict hit-test isolation */
+    .modal-backdrop {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      transform: translateY(10px) scale(0.975);
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.is-open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Tier-coded left borders for shop cards */
+    .tier-click { border-left: 3px solid rgba(192, 132, 252, 0.8); }
+    .tier-cps { border-left: 3px solid rgba(129, 140, 248, 0.8); }
+    .tier-hybrid { border-left: 3px solid rgba(232, 121, 249, 0.85); }
+    .tier-scale { border-left: 3px solid rgba(56, 189, 248, 0.8); }
+    .tier-gate { border-left: 3px solid rgba(250, 204, 21, 0.9); }
+
+    /* Custom subtle scrollbar */
+    .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
-
-    .upgrade-scroll::-webkit-scrollbar-track {
+    .custom-scroll::-webkit-scrollbar-track {
       background: rgba(15, 10, 32, 0.5);
       border-radius: 9999px;
     }
-
-    .upgrade-scroll::-webkit-scrollbar-thumb {
-      background: rgba(168, 85, 247, 0.35);
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.36);
       border-radius: 9999px;
     }
-
-    .upgrade-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(192, 132, 252, 0.55);
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(192, 132, 252, 0.58);
     }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-fuchsia-500/30 selection:text-purple-100">
+  <!-- Ambient Starfield Canvas -->
+  <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
+
   <!-- Main centered container -->
-  <div class="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+  <div class="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 lg:px-8">
 
     <!-- Top Navigation & Utility Bar -->
-    <header class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-400/15 bg-space-900/85 px-4 py-3 shadow-card-glow backdrop-blur-md">
-      <!-- Back link pointing to a separate Games Hub / Site service -->
+    <header class="glass-panel mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+      <!-- Back link pointing to Games Hub -->
       <a
         id="backToGamesLink"
         href="./index.html"
-        class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-purple-400/20 bg-space-850/90 px-3.5 py-2 text-sm font-medium text-purple-200 transition hover:border-purple-300/40 hover:bg-space-800 hover:text-white"
+        class="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-purple-400/20 bg-space-850/90 px-3.5 py-2 text-sm font-medium text-purple-200 transition hover:border-purple-300/45 hover:bg-space-800 hover:text-white"
       >
         <span aria-hidden="true">←</span>
-        <span>Back to Games</span>
+        <span>Games</span>
       </a>
 
-      <!-- Centered Game Title + Version Badge -->
-      <div class="order-3 flex w-full items-center justify-center gap-2 text-center sm:order-2 sm:w-auto">
+      <!-- Centered Brand + Version Badge -->
+      <div class="order-3 flex w-full items-center justify-center gap-2.5 text-center sm:order-2 sm:w-auto">
+        <img
+          src="../Venus.png"
+          alt="Venus icon"
+          class="h-7 w-7 rounded-lg object-contain shadow-sm"
+          onerror="this.onerror=null; this.src='/Venus.png'; this.onerror=function(){this.style.display='none';};"
+        />
         <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
           Venus Clicker
         </h1>
-        <span class="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/15 px-2.5 py-0.5 text-xs font-bold text-fuchsia-200">
-          v1.45
+        <span class="rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-2.5 py-0.5 text-xs font-bold text-fuchsia-200">
+          v1.5
         </span>
       </div>
 
-      <!-- Right-side Ascensions, Golden Stash & Hard Reset -->
+      <!-- Right-side HUD Controls -->
       <div class="order-2 flex flex-wrap items-center gap-2 sm:order-3">
-        <button
-          id="ascensionMenuBtn"
-          type="button"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-sm font-semibold text-amber-200 shadow-sm transition hover:border-amber-300/70 hover:bg-amber-500/25 hover:text-white"
-        >
-          <span aria-hidden="true">✦</span>
-          <span>Ascensions</span>
-          <span id="headerStarPointsBadge" class="rounded-full bg-amber-400/20 px-2 py-0.5 text-xs font-bold text-amber-300">0 ★</span>
-        </button>
+        <div class="inline-flex items-center rounded-xl border border-purple-400/20 bg-space-950/75 p-1">
+          <button
+            id="hubMenuBtn"
+            type="button"
+            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-fuchsia-100 transition hover:bg-fuchsia-500/20 hover:text-white sm:text-sm"
+          >
+            <span aria-hidden="true">🏆</span>
+            <span class="hidden md:inline">Hub</span>
+            <span id="headerAchBadge" class="rounded-full bg-fuchsia-400/20 px-1.5 py-0.5 text-[11px] font-bold text-fuchsia-200">0/0</span>
+          </button>
 
-        <button
-          id="goldenStashBtn"
-          type="button"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-sm font-semibold text-amber-300 shadow-sm transition hover:border-amber-300/70 hover:bg-amber-500/25 hover:text-amber-200"
-        >
-          <span aria-hidden="true">✦</span>
-          <span>Golden Stash</span>
-          <span id="goldenStashBadge" class="rounded-full bg-amber-400/20 px-2 py-0.5 text-xs font-bold text-amber-200">0</span>
-        </button>
+          <button
+            id="ascensionMenuBtn"
+            type="button"
+            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20 hover:text-white sm:text-sm"
+          >
+            <span aria-hidden="true">✦</span>
+            <span class="hidden sm:inline">Ascend</span>
+            <span id="headerStarPointsBadge" class="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">0 ★</span>
+          </button>
+
+          <button
+            id="goldenStashBtn"
+            type="button"
+            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20 hover:text-amber-200 sm:text-sm"
+          >
+            <span aria-hidden="true">⚡</span>
+            <span class="hidden lg:inline">Stash</span>
+            <span id="goldenStashBadge" class="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-200">0</span>
+          </button>
+        </div>
 
         <button
           id="hardResetBtn"
           type="button"
-          class="min-h-[44px] rounded-xl border border-rose-400/25 bg-rose-950/35 px-3.5 py-2 text-sm font-medium text-rose-200 transition hover:border-rose-400/50 hover:bg-rose-900/45 hover:text-white"
+          class="min-h-[42px] rounded-xl border border-rose-400/25 bg-rose-950/35 px-3 py-2 text-sm font-medium text-rose-200 transition hover:border-rose-400/50 hover:bg-rose-900/45 hover:text-white"
         >
-          Hard Reset
+          Reset
         </button>
       </div>
     </header>
@@ -212,11 +357,11 @@
     <!-- Main Two-Column Game Layout -->
     <main class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
 
-      <!-- Left Column: Orb Clicker, Stats & Rebirth Ascent -->
-      <section class="flex flex-col gap-6 lg:col-span-6">
+      <!-- Left Column: Orb Clicker, Frenzy Bar & Rebirth Ascent -->
+      <section class="flex flex-col gap-5 lg:col-span-6">
 
-        <!-- Primary Clicker Card -->
-        <div class="flex flex-col items-center rounded-3xl border border-purple-400/15 bg-space-900/85 px-6 py-8 text-center shadow-card-glow backdrop-blur-md sm:px-8">
+        <!-- Primary Clicker Stage -->
+        <div class="glass-panel clicker-stage flex flex-col items-center rounded-3xl px-6 py-7 text-center sm:px-8">
           <div class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             <span id="venusBalanceDisplay">0</span>
             <span class="bg-gradient-to-r from-purple-300 via-fuchsia-300 to-indigo-300 bg-clip-text text-transparent">
@@ -224,113 +369,119 @@
             </span>
           </div>
 
-          <p class="mt-2.5 text-sm font-medium text-purple-200/80 sm:text-base">
+          <p class="mt-2 text-sm font-medium text-purple-200/80 sm:text-base">
             <span id="cpsDisplay">0</span> per second
             <span class="mx-1.5 text-purple-400/50">•</span>
             +<span id="clickPowerDisplay">1</span> per click
           </p>
 
-          <!-- Rebirth Multiplier, Rebirths & Star Points Badge -->
-          <div class="mt-3.5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-fuchsia-400/25 bg-purple-950/60 px-3.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
-            <span>Multiplier: <strong id="multiplierDisplay" class="text-fuchsia-300">1.0x</strong></span>
+          <!-- Multiplier, Rebirths, Star Points & Achievement Bonus Pills -->
+          <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-fuchsia-400/20 bg-purple-950/60 px-3.5 py-1.5 text-xs font-semibold text-purple-200 sm:rounded-full sm:text-sm">
+            <span>Mult: <strong id="multiplierDisplay" class="text-fuchsia-300">1.0x</strong></span>
             <span class="text-purple-400/40">•</span>
             <span>Rebirths: <strong id="rebirthsDisplay" class="text-purple-100">0</strong></span>
             <span class="text-purple-400/40">•</span>
-            <span>Star Points: <strong id="starPointsDisplay" class="text-amber-300">0 ★</strong></span>
+            <span>Stars: <strong id="starPointsDisplay" class="text-amber-300">0 ★</strong></span>
+            <span class="text-purple-400/40">•</span>
+            <span>Badges: <strong id="achBonusDisplay" class="text-emerald-300">+0%</strong></span>
           </div>
 
-          <!-- Active Frenzy Indicator (shown while Frenzy Surge is active) -->
-          <div
-            id="frenzyBadge"
-            class="mt-3 hidden items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200"
-          >
-            <span>⚡ FRENZY 2x</span>
-            <span id="frenzyTimerText" class="text-amber-300">15s</span>
-          </div>
-
-          <!-- Interactive Squared "V" Block -->
-          <div class="relative my-8 flex items-center justify-center">
-            <button
-              id="venusOrbBtn"
-              type="button"
-              aria-label="Collect Venus"
-              class="venus-orb flex h-44 w-44 items-center justify-center rounded-3xl text-6xl font-extrabold text-white shadow-orb-glow focus:outline-none focus:ring-4 focus:ring-purple-400/40 sm:h-52 sm:w-52 sm:text-7xl"
-            >
-              V
-            </button>
-          </div>
-
-          <!-- Subtle save indicator line -->
-          <p id="saveStatusText" class="text-xs font-medium text-purple-300/60">
-            Progress auto-saved locally • Build v1.45
-          </p>
-        </div>
-
-        <!-- Rebirth Ascent Panel -->
-        <div class="rounded-3xl border border-purple-400/15 bg-space-900/85 p-6 shadow-card-glow backdrop-blur-md">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-fuchsia-300 sm:text-lg">
-              Rebirth Ascent
-            </h2>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="apexResonanceProgressText" class="rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
-                0 / 5 Apex Resonance
-              </span>
-              <span id="supernovaProgressText" class="rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm">
-                0 / 10 Supernova Matrix
-              </span>
+          <!-- Active Frenzy Countdown Bar -->
+          <div id="frenzyBarWrap" class="mt-4 hidden w-full max-w-xs">
+            <div class="mb-1 flex items-center justify-between text-xs font-bold text-amber-200">
+              <span>⚡ FRENZY 2x SURGE</span>
+              <span id="frenzyTimerText" class="text-amber-300">15.0s</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full border border-amber-400/30 bg-space-950/90">
+              <div
+                id="frenzyProgressBar"
+                class="h-full w-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 transition-[width] duration-75"
+              ></div>
             </div>
           </div>
 
-          <p id="rebirthDescText" class="mt-2 text-xs leading-relaxed text-purple-200/75 sm:text-sm">
-            Own <span class="font-semibold text-purple-100">5 Apex Resonance</span> and <span class="font-semibold text-purple-100">10 Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.5x</span> multiplier (plus any Orbital Overclock or milestone bonuses).
-          </p>
+          <!-- Floating Un-boxed Venus.png Clicker -->
+          <div class="relative my-8 flex items-center justify-center">
+            <div class="orbit-ring">
+              <button
+                id="venusOrbBtn"
+                type="button"
+                aria-label="Collect Venus"
+                class="venus-orb flex h-44 w-44 items-center justify-center rounded-[2.25rem] shadow-orb-glow focus:outline-none focus:ring-4 focus:ring-purple-400/45 sm:h-52 sm:w-52"
+              >
+                <img
+                  id="venusOrbImg"
+                  src="../Venus.png"
+                  alt="Venus"
+                  draggable="false"
+                  class="h-full w-full rounded-[2.25rem] object-cover select-none"
+                />
+                <span
+                  id="venusOrbFallback"
+                  class="hidden text-6xl font-black text-white sm:text-7xl"
+                >V</span>
+              </button>
+            </div>
+          </div>
 
-          <button
-            id="rebirthBtn"
-            type="button"
-            disabled
-            class="mt-5 min-h-[48px] w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 sm:text-base"
-          >
-            Rebirth Now (<span id="currentMultText">1.0x</span> → <span id="nextMultText">1.5x</span>)
-          </button>
+          <!-- Compact Rebirth Strip inside Clicker Stage -->
+          <div class="w-full rounded-2xl border border-fuchsia-400/20 bg-space-950/65 p-4 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">Rebirth Ascent</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="apexResonanceProgressText" class="rounded-lg bg-purple-950/85 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
+                  0 / 5 Apex Resonance
+                </span>
+                <span id="supernovaProgressText" class="rounded-lg bg-purple-950/85 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
+                  0 / 10 Supernova Matrix
+                </span>
+              </div>
+            </div>
+            <p id="rebirthDescText" class="mt-1.5 text-xs leading-relaxed text-purple-200/75">
+              Own <span class="font-semibold text-purple-100">5 Apex Resonance</span> and <span class="font-semibold text-purple-100">10 Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+0.50x</span> multiplier.
+            </p>
+            <button
+              id="rebirthBtn"
+              type="button"
+              disabled
+              class="mt-3 min-h-[44px] w-full rounded-xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+            >
+              Rebirth Now (<span id="currentMultText">1.0x</span> → <span id="nextMultText">1.5x</span>)
+            </button>
+          </div>
+
+          <!-- Subtle save & play-time indicator -->
+          <p id="saveStatusText" class="mt-3.5 text-xs font-medium text-purple-300/65">
+            Auto-saved locally • Build v1.5 • Played 0s
+          </p>
         </div>
       </section>
 
       <!-- Right Column: Venus Upgrades Shop -->
-      <section class="rounded-3xl border border-purple-400/15 bg-space-900/85 p-6 shadow-card-glow backdrop-blur-md lg:col-span-6">
+      <section class="glass-panel rounded-3xl p-5 sm:p-6 lg:col-span-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-white sm:text-xl">
-            Venus Upgrades
-          </h2>
+          <div>
+            <h2 class="text-lg font-bold text-white sm:text-xl">
+              Venus Upgrades
+            </h2>
+            <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-medium text-purple-300/70">
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-purple-400"></span>Click</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-indigo-400"></span>CPS</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-fuchsia-400"></span>Hybrid</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-sky-400"></span>Scaling</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-400"></span>Gate</span>
+            </div>
+          </div>
 
           <!-- Bulk Buy Selector -->
-          <div class="inline-flex items-center rounded-xl border border-purple-400/20 bg-space-950/80 p-1" role="group" aria-label="Upgrade purchase quantity">
-            <button
-              type="button"
-              data-buy-mode="1"
-              class="buy-mode-btn rounded-lg bg-purple-500/30 px-2.5 py-1 text-xs font-bold text-white transition"
-            >
-              x1
-            </button>
-            <button
-              type="button"
-              data-buy-mode="10"
-              class="buy-mode-btn rounded-lg px-2.5 py-1 text-xs font-bold text-purple-300/75 transition hover:text-white"
-            >
-              x10
-            </button>
-            <button
-              type="button"
-              data-buy-mode="max"
-              class="buy-mode-btn rounded-lg px-2.5 py-1 text-xs font-bold text-purple-300/75 transition hover:text-white"
-            >
-              Max
-            </button>
+          <div class="inline-flex items-center rounded-xl border border-purple-400/20 bg-space-950/85 p-1" role="group" aria-label="Upgrade purchase quantity">
+            <button type="button" data-buy-mode="1" class="buy-mode-btn rounded-lg bg-purple-500/30 px-2.5 py-1 text-xs font-bold text-white transition">x1</button>
+            <button type="button" data-buy-mode="10" class="buy-mode-btn rounded-lg px-2.5 py-1 text-xs font-bold text-purple-300/75 transition hover:text-white">x10</button>
+            <button type="button" data-buy-mode="max" class="buy-mode-btn rounded-lg px-2.5 py-1 text-xs font-bold text-purple-300/75 transition hover:text-white">Max</button>
           </div>
         </div>
 
-        <div id="upgradesList" class="upgrade-scroll flex max-h-[680px] flex-col gap-3 overflow-y-auto pr-0.5">
+        <div id="upgradesList" class="custom-scroll flex max-h-[710px] flex-col gap-2.5 overflow-y-auto pr-1">
           <!-- Upgrade items are rendered dynamically by JavaScript -->
         </div>
       </section>
@@ -347,15 +498,124 @@
     <span id="toastText"></span>
   </div>
 
+  <!-- v1.5 Hub Modal: Achievements, Stats & Save Export/Import -->
+  <div
+    id="hubModal"
+    class="modal-backdrop fixed inset-0 z-50 items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="hubModalTitle"
+  >
+    <div class="modal-panel glass-panel flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-fuchsia-400/30 p-6">
+      <div class="flex items-start justify-between gap-4 border-b border-purple-400/15 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3 py-0.5 text-xs font-semibold text-fuchsia-200">
+            <span>🏆</span>
+            <span>v1.5 Command Hub</span>
+          </div>
+          <h2 id="hubModalTitle" class="mt-2 text-xl font-extrabold text-white">
+            Achievements, Stats &amp; Saves
+          </h2>
+        </div>
+        <button
+          id="closeHubBtn"
+          type="button"
+          aria-label="Close Hub"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/20 bg-space-850 text-purple-200 transition hover:bg-space-800 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mt-4 flex gap-2 rounded-2xl border border-purple-400/15 bg-space-950/75 p-1.5" role="tablist">
+        <button type="button" data-hub-tab="achievements" class="hub-tab-btn flex-1 rounded-xl bg-fuchsia-500/25 px-3 py-2 text-xs font-bold text-white transition sm:text-sm">
+          Achievements
+        </button>
+        <button type="button" data-hub-tab="stats" class="hub-tab-btn flex-1 rounded-xl px-3 py-2 text-xs font-bold text-purple-300/75 transition hover:text-white sm:text-sm">
+          Stats
+        </button>
+        <button type="button" data-hub-tab="save" class="hub-tab-btn flex-1 rounded-xl px-3 py-2 text-xs font-bold text-purple-300/75 transition hover:text-white sm:text-sm">
+          Save Data
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="custom-scroll mt-4 flex-1 overflow-y-auto pr-1">
+        <!-- Achievements Tab -->
+        <div id="hubTabAchievements">
+          <div class="mb-4 rounded-2xl border border-emerald-400/25 bg-emerald-950/20 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+              <span class="text-emerald-200">Progress: <span id="achProgressCount">0 / 0</span></span>
+              <span class="text-emerald-300">Permanent Bonus: <span id="achTotalBonusText">+0% Output</span></span>
+            </div>
+            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-space-950/90">
+              <div id="achProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 to-fuchsia-400 transition-all duration-300"></div>
+            </div>
+          </div>
+          <div id="achievementsList" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="hubTabStats" class="hidden">
+          <div id="statsGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </div>
+
+        <!-- Save Data Tab -->
+        <div id="hubTabSave" class="hidden space-y-4">
+          <div class="rounded-2xl border border-purple-400/20 bg-space-850/90 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Export Save Code</h3>
+                <p class="text-xs text-purple-200/70">Copy this string to back up your run or share with friends.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="saveNowBtn" type="button" class="rounded-xl border border-purple-400/30 bg-purple-500/20 px-3 py-1.5 text-xs font-bold text-purple-100 transition hover:bg-purple-500/30">
+                  Save Now
+                </button>
+                <button id="copyExportBtn" type="button" class="rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-500 px-3.5 py-1.5 text-xs font-bold text-white transition hover:brightness-110">
+                  Copy Code
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="exportSaveArea"
+              readonly
+              rows="4"
+              class="mt-3 w-full rounded-xl border border-purple-400/20 bg-space-950/90 p-3 font-mono text-xs text-purple-100 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="rounded-2xl border border-amber-400/25 bg-space-850/90 p-4">
+            <h3 class="text-sm font-bold text-amber-200">Import Save Code</h3>
+            <p class="mt-0.5 text-xs text-purple-200/70">Paste a previously exported save code (or JSON) to restore it.</p>
+            <textarea
+              id="importSaveArea"
+              rows="4"
+              placeholder="Paste save code here..."
+              class="mt-3 w-full rounded-xl border border-purple-400/20 bg-space-950/90 p-3 font-mono text-xs text-white placeholder-purple-300/40 focus:border-amber-400/50 focus:outline-none"
+            ></textarea>
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <span id="importStatusText" class="text-xs font-medium text-purple-300/75"></span>
+              <button id="importSaveBtn" type="button" class="rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2 text-xs font-extrabold text-space-950 transition hover:brightness-110">
+                Import Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Ascension & Star Points Upgrades Modal -->
   <div
     id="ascensionModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    class="modal-backdrop fixed inset-0 z-50 items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="ascensionModalTitle"
   >
-    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-amber-400/35 bg-space-900 p-6 shadow-2xl">
+    <div class="modal-panel glass-panel max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border-amber-400/35 p-6">
       <div class="flex items-start justify-between gap-4 border-b border-purple-400/15 pb-4">
         <div>
           <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-0.5 text-xs font-semibold text-amber-300">
@@ -366,7 +626,7 @@
             Ascension Altar
           </h2>
           <p class="mt-1 text-xs text-purple-200/75 sm:text-sm">
-            Ascend with at least <span class="font-semibold text-amber-300">1.00B</span> current Venus to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span> based on your current Venus and permanent star upgrades.
+            Ascend with at least <span class="font-semibold text-amber-300">1.00B</span> current Venus to reset run Venus, core upgrades, and rebirths for <span class="font-semibold text-amber-300">Star Points (★)</span>.
           </p>
         </div>
 
@@ -380,7 +640,6 @@
         </button>
       </div>
 
-      <!-- Star Points Summary & Ascend Action -->
       <div class="mt-4 rounded-2xl border border-amber-400/25 bg-amber-950/20 p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span class="font-medium text-amber-200/90">Your Star Points</span>
@@ -401,14 +660,11 @@
         </button>
       </div>
 
-      <!-- Ascension Upgrades List -->
       <div class="mt-5">
         <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">
           Star Upgrades
         </h3>
-        <div id="starUpgradesList" class="mt-3 flex flex-col gap-3">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="starUpgradesList" class="mt-3 flex flex-col gap-3"></div>
       </div>
     </div>
   </div>
@@ -416,12 +672,12 @@
   <!-- Off-Menu Golden Stash Modal -->
   <div
     id="goldenStashModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    class="modal-backdrop fixed inset-0 z-50 items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="goldenStashTitle"
   >
-    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-amber-400/30 bg-space-900 p-6 shadow-2xl">
+    <div class="modal-panel glass-panel max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border-amber-400/30 p-6">
       <div class="flex items-start justify-between gap-4 border-b border-purple-400/15 pb-4">
         <div>
           <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-0.5 text-xs font-semibold text-amber-300">
@@ -446,48 +702,36 @@
         </button>
       </div>
 
-      <!-- Current Golden Venus Currency Strip -->
       <div class="mt-4 flex items-center justify-between rounded-2xl border border-amber-400/20 bg-amber-950/25 px-4 py-3">
         <span class="text-sm font-medium text-amber-200/90">Available Golden Venuses</span>
         <span id="modalGoldenBalance" class="text-lg font-extrabold text-amber-300">0</span>
       </div>
 
-      <!-- Golden Upgrades List -->
-      <div id="goldenUpgradesList" class="mt-4 flex flex-col gap-3">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="goldenUpgradesList" class="mt-4 flex flex-col gap-3"></div>
     </div>
   </div>
 
   <!-- Custom Confirmation Modal for Hard Reset -->
   <div
     id="hardResetModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    class="modal-backdrop fixed inset-0 z-50 items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="hardResetTitle"
   >
-    <div class="w-full max-w-md rounded-3xl border border-rose-400/30 bg-space-900 p-6 shadow-2xl">
+    <div class="modal-panel glass-panel w-full max-w-md rounded-3xl border-rose-400/30 p-6">
       <h2 id="hardResetTitle" class="text-lg font-bold text-white">
         Reset All Venus Clicker Progress?
       </h2>
       <p class="mt-2 text-sm leading-relaxed text-purple-200/80">
-        This permanently erases your Venus balance, upgrades, rebirth multiplier, Star Points, Golden Venuses, Golden Upgrades, and claimed milestones from this browser.
+        This permanently erases your Venus balance, upgrades, rebirth multiplier, Star Points, Golden Venuses, Golden Upgrades, achievements, stats, and milestones.
       </p>
 
       <div class="mt-6 flex items-center justify-end gap-3">
-        <button
-          id="cancelHardResetBtn"
-          type="button"
-          class="min-h-[44px] rounded-xl border border-purple-400/20 bg-space-850 px-4 py-2 text-sm font-semibold text-purple-200 transition hover:bg-space-800 hover:text-white"
-        >
+        <button id="cancelHardResetBtn" type="button" class="min-h-[44px] rounded-xl border border-purple-400/20 bg-space-850 px-4 py-2 text-sm font-semibold text-purple-200 transition hover:bg-space-800 hover:text-white">
           Cancel
         </button>
-        <button
-          id="confirmHardResetBtn"
-          type="button"
-          class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-500"
-        >
+        <button id="confirmHardResetBtn" type="button" class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-500">
           Yes, Hard Reset
         </button>
       </div>
@@ -501,12 +745,16 @@
       // =========================================================================
       // Constants & Configuration
       // =========================================================================
-      const GAME_VERSION = '1.45';
+      const GAME_VERSION = '1.5';
       const STORAGE_KEY = 'venus_clicker_save_v1';
       const BASE_REBIRTH_APEX_REQ = 5;
       const BASE_REBIRTH_SUPERNOVA_REQ = 10;
       const ASCENSION_MIN_VENUS = 1000000000; // 1.00B current Venus required
       const MAX_OFFLINE_SECONDS = 8 * 60 * 60; // Cap offline echo payout at 8 hours
+      const ACHIEVEMENT_BONUS_PER_UNLOCK = 0.02; // +2% global output per badge
+      const MAX_RIPPLE_NODES = 18;
+      const MAX_FLOATING_NODES = 24;
+      const PARTICLE_COOLDOWN_MS = 40;
 
       const MILESTONE_THRESHOLDS = [
         10000,
@@ -519,290 +767,74 @@
         1000000000000,
       ];
 
-      // Core Upgrades: Cheapest at top down to most expensive (Apex Resonance) at bottom
       const UPGRADE_DEFS = [
-        {
-          id: 'neon_spark',
-          name: 'Neon Spark',
-          effectLabel: '+1 base per click',
-          baseCost: 15,
-          costScale: 1.15,
-          clickBonus: 1,
-          cpsBonus: 0,
-        },
-        {
-          id: 'venus_bot',
-          name: 'Venus Bot',
-          effectLabel: '+1 base per second',
-          baseCost: 50,
-          costScale: 1.15,
-          clickBonus: 0,
-          cpsBonus: 1,
-        },
-        {
-          id: 'pulse_amplifier',
-          name: 'Pulse Amplifier',
-          effectLabel: '+4 base per click',
-          baseCost: 120,
-          costScale: 1.16,
-          clickBonus: 4,
-          cpsBonus: 0,
-        },
-        {
-          id: 'video_hub',
-          name: 'Video Hub',
-          effectLabel: '+5 base per second',
-          baseCost: 250,
-          costScale: 1.16,
-          clickBonus: 0,
-          cpsBonus: 5,
-        },
-        {
-          id: 'cloud_cluster',
-          name: 'Cloud Cluster',
-          effectLabel: '+14 base per second',
-          baseCost: 650,
-          costScale: 1.17,
-          clickBonus: 0,
-          cpsBonus: 14,
-        },
-        {
-          id: 'orbit_relay',
-          name: 'Orbit Relay',
-          effectLabel: '+25 base per second',
-          baseCost: 1800,
-          costScale: 1.17,
-          clickBonus: 0,
-          cpsBonus: 25,
-        },
-        {
-          id: 'nova_clicker',
-          name: 'Nova Clicker',
-          effectLabel: '+25 base per click',
-          baseCost: 4500,
-          costScale: 1.18,
-          clickBonus: 25,
-          cpsBonus: 0,
-        },
-        {
-          id: 'solar_array',
-          name: 'Solar Array',
-          effectLabel: '+85 base per second',
-          baseCost: 12000,
-          costScale: 1.18,
-          clickBonus: 0,
-          cpsBonus: 85,
-        },
-        {
-          id: 'dyson_swarm',
-          name: 'Dyson Swarm',
-          effectLabel: '+240 base per second',
-          baseCost: 48000,
-          costScale: 1.19,
-          clickBonus: 0,
-          cpsBonus: 240,
-        },
-        {
-          id: 'singularity_core',
-          name: 'Singularity Core',
-          effectLabel: '+180 base per click',
-          baseCost: 125000,
-          costScale: 1.2,
-          clickBonus: 180,
-          cpsBonus: 0,
-        },
-        {
-          id: 'rebirth_resonance',
-          name: 'Rebirth Resonance',
-          effectLabel: '+8% CPS & +5% click per rebirth',
-          baseCost: 250000,
-          costScale: 1.25,
-          clickBonus: 0,
-          cpsBonus: 0,
-          resonanceScale: true,
-        },
-        {
-          id: 'hyperion_engine',
-          name: 'Hyperion Engine',
-          effectLabel: '+2.20K base per second & +1.40K click',
-          baseCost: 2500000,
-          costScale: 1.21,
-          clickBonus: 1400,
-          cpsBonus: 2200,
-        },
-        {
-          id: 'celestial_forge',
-          name: 'Celestial Forge',
-          effectLabel: '+45.0K base per second & +28.0K click',
-          baseCost: 50000000,
-          costScale: 1.22,
-          clickBonus: 28000,
-          cpsBonus: 45000,
-        },
-        {
-          id: 'void_architect',
-          name: 'Void Architect',
-          effectLabel: '+1.50M base per second & +950K click',
-          baseCost: 2500000000,
-          costScale: 1.23,
-          clickBonus: 950000,
-          cpsBonus: 1500000,
-        },
-        {
-          id: 'supernova_matrix',
-          name: 'Supernova Matrix',
-          effectLabel: '+65.0M base per second & +40.0M click (Rebirth gate)',
-          baseCost: 100000000000,
-          costScale: 1.24,
-          clickBonus: 40000000,
-          cpsBonus: 65000000,
-        },
-        {
-          id: 'apex_resonance',
-          name: 'Apex Resonance',
-          effectLabel: '+20% CPS & +12% click per rebirth (Rebirth gate)',
-          baseCost: 2500000000000,
-          costScale: 1.26,
-          clickBonus: 0,
-          cpsBonus: 0,
-          apexScale: true,
-        },
+        { id: 'neon_spark', name: 'Neon Spark', effectLabel: '+1 base per click', baseCost: 15, costScale: 1.15, clickBonus: 1, cpsBonus: 0, tier: 'click' },
+        { id: 'venus_bot', name: 'Venus Bot', effectLabel: '+1 base per second', baseCost: 50, costScale: 1.15, clickBonus: 0, cpsBonus: 1, tier: 'cps' },
+        { id: 'pulse_amplifier', name: 'Pulse Amplifier', effectLabel: '+4 base per click', baseCost: 120, costScale: 1.16, clickBonus: 4, cpsBonus: 0, tier: 'click' },
+        { id: 'video_hub', name: 'Video Hub', effectLabel: '+5 base per second', baseCost: 250, costScale: 1.16, clickBonus: 0, cpsBonus: 5, tier: 'cps' },
+        { id: 'cloud_cluster', name: 'Cloud Cluster', effectLabel: '+14 base per second', baseCost: 650, costScale: 1.17, clickBonus: 0, cpsBonus: 14, tier: 'cps' },
+        { id: 'orbit_relay', name: 'Orbit Relay', effectLabel: '+25 base per second', baseCost: 1800, costScale: 1.17, clickBonus: 0, cpsBonus: 25, tier: 'cps' },
+        { id: 'nova_clicker', name: 'Nova Clicker', effectLabel: '+25 base per click', baseCost: 4500, costScale: 1.18, clickBonus: 25, cpsBonus: 0, tier: 'click' },
+        { id: 'solar_array', name: 'Solar Array', effectLabel: '+85 base per second', baseCost: 12000, costScale: 1.18, clickBonus: 0, cpsBonus: 85, tier: 'cps' },
+        { id: 'dyson_swarm', name: 'Dyson Swarm', effectLabel: '+240 base per second', baseCost: 48000, costScale: 1.19, clickBonus: 0, cpsBonus: 240, tier: 'cps' },
+        { id: 'singularity_core', name: 'Singularity Core', effectLabel: '+180 base per click', baseCost: 125000, costScale: 1.2, clickBonus: 180, cpsBonus: 0, tier: 'click' },
+        { id: 'rebirth_resonance', name: 'Rebirth Resonance', effectLabel: '+8% CPS & +5% click per rebirth', baseCost: 250000, costScale: 1.25, clickBonus: 0, cpsBonus: 0, resonanceScale: true, tier: 'scale' },
+        { id: 'hyperion_engine', name: 'Hyperion Engine', effectLabel: '+2.20K CPS & +1.40K click', baseCost: 2500000, costScale: 1.21, clickBonus: 1400, cpsBonus: 2200, tier: 'hybrid' },
+        { id: 'celestial_forge', name: 'Celestial Forge', effectLabel: '+45.0K CPS & +28.0K click', baseCost: 50000000, costScale: 1.22, clickBonus: 28000, cpsBonus: 45000, tier: 'hybrid' },
+        { id: 'void_architect', name: 'Void Architect', effectLabel: '+1.50M CPS & +950K click', baseCost: 2500000000, costScale: 1.23, clickBonus: 950000, cpsBonus: 1500000, tier: 'hybrid' },
+        { id: 'supernova_matrix', name: 'Supernova Matrix', effectLabel: '+65.0M CPS & +40.0M click (Gate)', baseCost: 100000000000, costScale: 1.24, clickBonus: 40000000, cpsBonus: 65000000, tier: 'gate' },
+        { id: 'apex_resonance', name: 'Apex Resonance', effectLabel: '+20% CPS & +12% click / rebirth (Gate)', baseCost: 2500000000000, costScale: 1.26, clickBonus: 0, cpsBonus: 0, apexScale: true, tier: 'gate' },
       ];
 
-      // Off-Menu Golden Upgrades (spent in Golden Stash)
       const GOLDEN_UPGRADE_DEFS = [
-        {
-          id: 'golden_rush',
-          name: 'Golden Rush',
-          description: 'Golden Venuses spawn faster and stay on screen longer.',
-          baseCost: 1,
-          costStep: 1,
-          maxLevel: 8,
-        },
-        {
-          id: 'midas_spark',
-          name: 'Midas Spark',
-          description: 'Grants +25% click power per level.',
-          baseCost: 1,
-          costStep: 1,
-          maxLevel: 10,
-        },
-        {
-          id: 'orbital_overclock',
-          name: 'Orbital Overclock',
-          description: 'Grants a permanent +0.15x multiplier boost per level (survives rebirths).',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 10,
-        },
-        {
-          id: 'solar_discount',
-          name: 'Solar Discount',
-          description: 'Reduces the Venus cost of all core shop upgrades by 4% per level.',
-          baseCost: 1,
-          costStep: 1,
-          maxLevel: 8,
-        },
-        {
-          id: 'frenzy_surge',
-          name: 'Frenzy Surge',
-          description: 'Catching a Golden Venus triggers a 2x production frenzy (15s + 5s per level).',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 6,
-        },
-        {
-          id: 'golden_magnet',
-          name: 'Golden Magnet',
-          description: '20% chance per level to auto-catch drifting Golden Venuses before they expire.',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 5,
-        },
-        {
-          id: 'lucky_streak',
-          name: 'Lucky Streak',
-          description: '10% chance per level to drop +1 bonus Golden Venus when catching one.',
-          baseCost: 2,
-          costStep: 2,
-          maxLevel: 5,
-        },
+        { id: 'golden_rush', name: 'Golden Rush', description: 'Golden Venuses spawn faster and stay on screen longer.', baseCost: 1, costStep: 1, maxLevel: 8 },
+        { id: 'midas_spark', name: 'Midas Spark', description: 'Grants +25% click power per level.', baseCost: 1, costStep: 1, maxLevel: 10 },
+        { id: 'orbital_overclock', name: 'Orbital Overclock', description: 'Grants a permanent +0.15x multiplier boost per level (survives rebirths).', baseCost: 2, costStep: 1, maxLevel: 10 },
+        { id: 'solar_discount', name: 'Solar Discount', description: 'Reduces the Venus cost of all core shop upgrades by 4% per level.', baseCost: 1, costStep: 1, maxLevel: 8 },
+        { id: 'frenzy_surge', name: 'Frenzy Surge', description: 'Catching a Golden Venus triggers a 2x production frenzy (15s + 5s per level).', baseCost: 2, costStep: 1, maxLevel: 6 },
+        { id: 'golden_magnet', name: 'Golden Magnet', description: '20% chance per level to auto-catch drifting Golden Venuses before they expire.', baseCost: 2, costStep: 1, maxLevel: 5 },
+        { id: 'lucky_streak', name: 'Lucky Streak', description: '10% chance per level to drop +1 bonus Golden Venus when catching one.', baseCost: 2, costStep: 2, maxLevel: 5 },
       ];
 
-      // Ascension Upgrades (bought with Star Points ★)
       const STAR_UPGRADE_DEFS = [
-        {
-          id: 'astral_overdrive',
-          name: 'Astral Overdrive',
-          description: 'Multiplies ALL Venus production (click & CPS) by 1.45x per level.',
-          baseCost: 1,
-          costStep: 1,
-          maxLevel: 15,
-          formatBonus: (lvl) => `${Math.pow(1.45, lvl).toFixed(2)}x All Output`,
-        },
-        {
-          id: 'click_supernova',
-          name: 'Click Supernova',
-          description: 'Adds +8% of your Venus/sec directly to every click per level.',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 10,
-          formatBonus: (lvl) => `+${lvl * 8}% CPS to Clicks`,
-        },
-        {
-          id: 'rebirth_overdrive',
-          name: 'Rebirth Overdrive',
-          description: 'Increases multiplier gained from every Rebirth by +0.25x per level.',
-          baseCost: 2,
-          costStep: 2,
-          maxLevel: 8,
-          formatBonus: (lvl) => `+${(0.5 + lvl * 0.25).toFixed(2)}x / Rebirth`,
-        },
-        {
-          id: 'golden_storm',
-          name: 'Golden Storm',
-          description: 'Grants 3x bigger Golden Venus bursts & +1 bonus ★ per Ascension per level.',
-          baseCost: 3,
-          costStep: 2,
-          maxLevel: 5,
-          formatBonus: (lvl) => `${Math.pow(3, lvl)}x Golden & +${lvl} ★/Asc`,
-        },
-        {
-          id: 'starter_pack',
-          name: 'Starter Pack',
-          description: 'Start every run & Rebirth with +10 Neon Sparks and +5 Venus Bots per level.',
-          baseCost: 1,
-          costStep: 1,
-          maxLevel: 5,
-          formatBonus: (lvl) => `+${lvl * 10} Spark / +${lvl * 5} Bot`,
-        },
-        {
-          id: 'generator_synergy',
-          name: 'Generator Synergy',
-          description: 'Grants +5% CPS per level for every 25 total upgrades owned.',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 10,
-          formatBonus: (lvl) => `+${lvl * 5}% / 25 Upgr`,
-        },
-        {
-          id: 'gate_breaker',
-          name: 'Gate Breaker',
-          description: 'Lowers Rebirth requirements by 1 Apex Resonance & 2 Supernova Matrix per level.',
-          baseCost: 3,
-          costStep: 2,
-          maxLevel: 3,
-          formatBonus: (lvl) => `-${lvl} Apex / -${lvl * 2} Matrix`,
-        },
-        {
-          id: 'cosmic_echo',
-          name: 'Cosmic Echo',
-          description: 'Grants 10% of active CPS per level while away from the game (up to 8h).',
-          baseCost: 2,
-          costStep: 1,
-          maxLevel: 5,
-          formatBonus: (lvl) => `${lvl * 10}% Offline CPS`,
-        },
+        { id: 'astral_overdrive', name: 'Astral Overdrive', description: 'Multiplies ALL Venus production (click & CPS) by 1.45x per level.', baseCost: 1, costStep: 1, maxLevel: 15, formatBonus: (lvl) => `${Math.pow(1.45, lvl).toFixed(2)}x All Output` },
+        { id: 'click_supernova', name: 'Click Supernova', description: 'Adds +8% of your Venus/sec directly to every click per level.', baseCost: 2, costStep: 1, maxLevel: 10, formatBonus: (lvl) => `+${lvl * 8}% CPS to Clicks` },
+        { id: 'rebirth_overdrive', name: 'Rebirth Overdrive', description: 'Increases multiplier gained from every Rebirth by +0.25x per level.', baseCost: 2, costStep: 2, maxLevel: 8, formatBonus: (lvl) => `+${(0.5 + lvl * 0.25).toFixed(2)}x / Rebirth` },
+        { id: 'golden_storm', name: 'Golden Storm', description: 'Grants 3x bigger Golden Venus bursts & +1 bonus ★ per Ascension per level.', baseCost: 3, costStep: 2, maxLevel: 5, formatBonus: (lvl) => `${Math.pow(3, lvl)}x Golden & +${lvl} ★/Asc` },
+        { id: 'starter_pack', name: 'Starter Pack', description: 'Start every run & Rebirth with +10 Neon Sparks and +5 Venus Bots per level.', baseCost: 1, costStep: 1, maxLevel: 5, formatBonus: (lvl) => `+${lvl * 10} Spark / +${lvl * 5} Bot` },
+        { id: 'generator_synergy', name: 'Generator Synergy', description: 'Grants +5% CPS per level for every 25 total upgrades owned.', baseCost: 2, costStep: 1, maxLevel: 10, formatBonus: (lvl) => `+${lvl * 5}% / 25 Upgr` },
+        { id: 'gate_breaker', name: 'Gate Breaker', description: 'Lowers Rebirth requirements by 1 Apex Resonance & 2 Supernova Matrix per level.', baseCost: 3, costStep: 2, maxLevel: 3, formatBonus: (lvl) => `-${lvl} Apex / -${lvl * 2} Matrix` },
+        { id: 'cosmic_echo', name: 'Cosmic Echo', description: 'Grants 10% of active CPS per level while away from the game (up to 8h).', baseCost: 2, costStep: 1, maxLevel: 5, formatBonus: (lvl) => `${lvl * 10}% Offline CPS` },
+      ];
+
+      const ACHIEVEMENT_DEFS = [
+        { id: 'click_1', title: 'First Spark', desc: 'Click the Venus orb 1 time.', category: 'Clicking', check: (s) => s.stats.totalClicks >= 1 },
+        { id: 'click_250', title: 'Finger Workout', desc: 'Click the Venus orb 250 times.', category: 'Clicking', check: (s) => s.stats.totalClicks >= 250 },
+        { id: 'click_2500', title: 'Orbit Tapper', desc: 'Click the Venus orb 2,500 times.', category: 'Clicking', check: (s) => s.stats.totalClicks >= 2500 },
+        { id: 'click_10000', title: 'Carpal Singularity', desc: 'Click the Venus orb 10,000 times.', category: 'Clicking', check: (s) => s.stats.totalClicks >= 10000 },
+        { id: 'click_50000', title: '50,000 Attempts', desc: 'Click the Venus orb 50,000 times.', category: 'Clicking', check: (s) => s.stats.totalClicks >= 50000 },
+
+        { id: 'venus_10k', title: 'Neon Reserve', desc: 'Reach 10K Venus in a run.', category: 'Economy', check: (s) => s.venus >= 10000 || s.stats.highestVenus >= 10000 },
+        { id: 'venus_1m', title: 'Millionaire Orbit', desc: 'Reach 1.00M Venus.', category: 'Economy', check: (s) => s.venus >= 1e6 || s.stats.highestVenus >= 1e6 },
+        { id: 'venus_1b', title: 'Billionaire Grid', desc: 'Reach 1.00B Venus.', category: 'Economy', check: (s) => s.venus >= 1e9 || s.stats.highestVenus >= 1e9 },
+        { id: 'venus_1t', title: 'Trillionaire Crown', desc: 'Reach 1.00T Venus.', category: 'Economy', check: (s) => s.venus >= 1e12 || s.stats.highestVenus >= 1e12 },
+        { id: 'venus_1sx', title: 'How the hell?', desc: 'Reach 1.00Sx (sextillion) Venus.', category: 'Economy', check: (s) => s.venus >= 1e21 || s.stats.highestVenus >= 1e21 },
+        { id: 'venus_1oc', title: 'Did You Edit LocalStorage?', desc: 'Reach 1.00Oc (octillion) Venus.', category: 'Economy', check: (s) => s.venus >= 1e27 || s.stats.highestVenus >= 1e27 },
+
+        { id: 'gold_1', title: 'Gilded Catch', desc: 'Catch your first Golden Venus.', category: 'Golden', check: (s) => s.stats.goldenCaught >= 1 },
+        { id: 'gold_15', title: 'Stash Collector', desc: 'Catch 15 Golden Venuses.', category: 'Golden', check: (s) => s.stats.goldenCaught >= 15 },
+        { id: 'gold_50', title: 'Solar Hoarder', desc: 'Catch 50 Golden Venuses.', category: 'Golden', check: (s) => s.stats.goldenCaught >= 50 },
+        { id: 'magnet_1', title: 'Magnetic Pull', desc: 'Have Golden Magnet auto-catch a Golden Venus.', category: 'Golden', check: (s) => s.stats.magnetCaught >= 1 },
+        { id: 'magnet_25', title: 'Zero Skill', desc: 'Have Golden Magnet auto-catch 25 Golden Venuses.', category: 'Golden', check: (s) => s.stats.magnetCaught >= 25 },
+        { id: 'frenzy_catch_1', title: 'Frenzy Brain', desc: 'Catch a Golden Venus while 2x Frenzy is already active.', category: 'Golden', check: (s) => s.stats.frenzyCatches >= 1 },
+
+        { id: 'upgr_50', title: 'Builder', desc: 'Buy 50 core upgrades total.', category: 'Progression', check: (s) => s.stats.upgradesBought >= 50 },
+        { id: 'upgr_250', title: 'Megastructure', desc: 'Buy 250 core upgrades total.', category: 'Progression', check: (s) => s.stats.upgradesBought >= 250 },
+        { id: 'rebirth_1', title: 'Cycle Complete', desc: 'Perform your first Rebirth.', category: 'Progression', check: (s) => s.rebirths >= 1 || s.ascensions >= 1 },
+        { id: 'rebirth_run_10', title: 'Reset Merchant', desc: 'Reach 10 Rebirths in a single Ascension cycle.', category: 'Progression', check: (s) => s.rebirths >= 10 },
+        { id: 'ascend_1', title: 'Starborn', desc: 'Perform your first Ascension.', category: 'Progression', check: (s) => s.ascensions >= 1 },
+        { id: 'stars_25', title: 'Star Hoarder', desc: 'Hold 25+ unspent Star Points at once.', category: 'Progression', check: (s) => s.starPoints >= 25 },
+        { id: 'time_3600', title: 'Touch Grass', desc: 'Play for 1 hour total.', category: 'Progression', check: (s) => s.stats.playTimeSeconds >= 3600 },
       ];
 
       // =========================================================================
@@ -810,19 +842,13 @@
       // =========================================================================
       function createDefaultState() {
         const upgrades = {};
-        for (const def of UPGRADE_DEFS) {
-          upgrades[def.id] = 0;
-        }
+        for (const def of UPGRADE_DEFS) upgrades[def.id] = 0;
 
         const goldenUpgrades = {};
-        for (const def of GOLDEN_UPGRADE_DEFS) {
-          goldenUpgrades[def.id] = 0;
-        }
+        for (const def of GOLDEN_UPGRADE_DEFS) goldenUpgrades[def.id] = 0;
 
         const starUpgrades = {};
-        for (const def of STAR_UPGRADE_DEFS) {
-          starUpgrades[def.id] = 0;
-        }
+        for (const def of STAR_UPGRADE_DEFS) starUpgrades[def.id] = 0;
 
         return {
           version: GAME_VERSION,
@@ -839,110 +865,107 @@
           goldenUpgrades,
           starUpgrades,
           claimedMilestones: [],
+          unlockedAchievements: [],
+          stats: {
+            totalClicks: 0,
+            goldenCaught: 0,
+            magnetCaught: 0,
+            frenzyCatches: 0,
+            upgradesBought: 0,
+            highestCps: 0,
+            highestVenus: 0,
+            playTimeSeconds: 0,
+          },
         };
       }
 
       let state = createDefaultState();
-      let buyMode = '1'; // '1' | '10' | 'max'
+      let buyMode = '1';
+      let activeHubTab = 'achievements';
       let activeGoldenOrb = null;
       let goldenDriftRafId = null;
       let goldenSpawnTimer = null;
       let toastTimer = null;
       let frenzyEndTime = 0;
+      let frenzyDurationMs = 15000;
+      let orbResetTimer = null;
+      let lastParticleTime = 0;
+      let pendingStatsRender = false;
+      let pendingAffordabilityRender = false;
+      let lastOrbTiltTime = 0;
+      const upgradeCardCache = new Map();
+
+      function sanitizeParsedState(parsed) {
+        const fallback = createDefaultState();
+        if (!parsed || typeof parsed !== 'object') return fallback;
+
+        const mergeCounts = (defs, source) => {
+          const out = {};
+          for (const def of defs) {
+            const val = source && typeof source === 'object' ? Number(source[def.id]) : 0;
+            out[def.id] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+          }
+          return out;
+        };
+
+        const rebirths = Number.isFinite(Number(parsed.rebirths)) && Number(parsed.rebirths) >= 0 ? Math.floor(Number(parsed.rebirths)) : 0;
+        const ascensions = Number.isFinite(Number(parsed.ascensions)) && Number(parsed.ascensions) >= 0 ? Math.floor(Number(parsed.ascensions)) : 0;
+        const starPoints = Number.isFinite(Number(parsed.starPoints)) && Number(parsed.starPoints) >= 0 ? Math.floor(Number(parsed.starPoints)) : 0;
+        const starPointsSpentTotal = Number.isFinite(Number(parsed.starPointsSpentTotal)) && Number(parsed.starPointsSpentTotal) >= 0 ? Math.floor(Number(parsed.starPointsSpentTotal)) : 0;
+        const rawMultiplier = Number(parsed.multiplier);
+        const multiplier = Number.isFinite(rawMultiplier) && rawMultiplier >= 1 ? Number(rawMultiplier.toFixed(2)) : Number((1 + rebirths * 0.5).toFixed(2));
+        const venus = Number.isFinite(Number(parsed.venus)) && Number(parsed.venus) >= 0 ? Number(parsed.venus) : 0;
+        const totalVenusEarned = Number.isFinite(Number(parsed.totalVenusEarned)) && Number(parsed.totalVenusEarned) >= venus ? Number(parsed.totalVenusEarned) : venus;
+        const goldenVenuses = Number.isFinite(Number(parsed.goldenVenuses)) && Number(parsed.goldenVenuses) >= 0 ? Math.floor(Number(parsed.goldenVenuses)) : 0;
+        const claimedMilestones = Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones.map(Number).filter(Number.isFinite) : [];
+        const validAchIds = new Set(ACHIEVEMENT_DEFS.map((a) => a.id));
+        const unlockedAchievements = Array.isArray(parsed.unlockedAchievements)
+          ? [...new Set(parsed.unlockedAchievements.filter((id) => typeof id === 'string' && validAchIds.has(id)))]
+          : [];
+
+        const rawStats = parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {};
+        const numStat = (k, minVal = 0) => {
+          const v = Number(rawStats[k]);
+          return Number.isFinite(v) && v >= minVal ? v : minVal;
+        };
+
+        return {
+          version: GAME_VERSION,
+          venus,
+          totalVenusEarned,
+          rebirths,
+          ascensions,
+          starPoints,
+          starPointsSpentTotal,
+          multiplier,
+          goldenVenuses,
+          lastSavedAt: Number.isFinite(Number(parsed.lastSavedAt)) && Number(parsed.lastSavedAt) > 0 ? Number(parsed.lastSavedAt) : Date.now(),
+          upgrades: mergeCounts(UPGRADE_DEFS, parsed.upgrades),
+          goldenUpgrades: mergeCounts(GOLDEN_UPGRADE_DEFS, parsed.goldenUpgrades),
+          starUpgrades: mergeCounts(STAR_UPGRADE_DEFS, parsed.starUpgrades),
+          claimedMilestones,
+          unlockedAchievements,
+          stats: {
+            totalClicks: Math.floor(numStat('totalClicks')),
+            goldenCaught: Math.floor(numStat('goldenCaught')),
+            magnetCaught: Math.floor(numStat('magnetCaught')),
+            frenzyCatches: Math.floor(numStat('frenzyCatches')),
+            upgradesBought: Math.floor(numStat('upgradesBought')),
+            highestCps: Math.max(numStat('highestCps'), 0),
+            highestVenus: Math.max(numStat('highestVenus'), venus),
+            playTimeSeconds: Math.floor(numStat('playTimeSeconds')),
+          },
+        };
+      }
 
       function loadState() {
-        const fallback = createDefaultState();
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return fallback;
-
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return fallback;
-
-          const mergedUpgrades = { ...fallback.upgrades };
-          if (parsed.upgrades && typeof parsed.upgrades === 'object') {
-            for (const key of Object.keys(mergedUpgrades)) {
-              const val = Number(parsed.upgrades[key]);
-              mergedUpgrades[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
-            }
-          }
-
-          const mergedGoldenUpgrades = { ...fallback.goldenUpgrades };
-          if (parsed.goldenUpgrades && typeof parsed.goldenUpgrades === 'object') {
-            for (const key of Object.keys(mergedGoldenUpgrades)) {
-              const val = Number(parsed.goldenUpgrades[key]);
-              mergedGoldenUpgrades[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
-            }
-          }
-
-          const mergedStarUpgrades = { ...fallback.starUpgrades };
-          if (parsed.starUpgrades && typeof parsed.starUpgrades === 'object') {
-            for (const key of Object.keys(mergedStarUpgrades)) {
-              const val = Number(parsed.starUpgrades[key]);
-              mergedStarUpgrades[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
-            }
-          }
-
-          const rebirths = Number.isFinite(Number(parsed.rebirths)) && Number(parsed.rebirths) >= 0
-            ? Math.floor(Number(parsed.rebirths))
-            : 0;
-
-          const ascensions = Number.isFinite(Number(parsed.ascensions)) && Number(parsed.ascensions) >= 0
-            ? Math.floor(Number(parsed.ascensions))
-            : 0;
-
-          const starPoints = Number.isFinite(Number(parsed.starPoints)) && Number(parsed.starPoints) >= 0
-            ? Math.floor(Number(parsed.starPoints))
-            : 0;
-
-          const starPointsSpentTotal = Number.isFinite(Number(parsed.starPointsSpentTotal)) && Number(parsed.starPointsSpentTotal) >= 0
-            ? Math.floor(Number(parsed.starPointsSpentTotal))
-            : 0;
-
-          const rawMultiplier = Number(parsed.multiplier);
-          const multiplier = Number.isFinite(rawMultiplier) && rawMultiplier >= 1
-            ? Number(rawMultiplier.toFixed(2))
-            : Number((1 + rebirths * 0.5).toFixed(2));
-
-          const venus = Number.isFinite(Number(parsed.venus)) && Number(parsed.venus) >= 0
-            ? Number(parsed.venus)
-            : 0;
-
-          const totalVenusEarned = Number.isFinite(Number(parsed.totalVenusEarned)) && Number(parsed.totalVenusEarned) >= venus
-            ? Number(parsed.totalVenusEarned)
-            : venus;
-
-          const goldenVenuses = Number.isFinite(Number(parsed.goldenVenuses)) && Number(parsed.goldenVenuses) >= 0
-            ? Math.floor(Number(parsed.goldenVenuses))
-            : 0;
-
-          const claimedMilestones = Array.isArray(parsed.claimedMilestones)
-            ? parsed.claimedMilestones.map((n) => Number(n)).filter((n) => Number.isFinite(n))
-            : [];
-
-          const lastSavedAt = Number.isFinite(Number(parsed.lastSavedAt)) && Number(parsed.lastSavedAt) > 0
-            ? Number(parsed.lastSavedAt)
-            : Date.now();
-
-          return {
-            version: GAME_VERSION,
-            venus,
-            totalVenusEarned,
-            rebirths,
-            ascensions,
-            starPoints,
-            starPointsSpentTotal,
-            multiplier,
-            goldenVenuses,
-            lastSavedAt,
-            upgrades: mergedUpgrades,
-            goldenUpgrades: mergedGoldenUpgrades,
-            starUpgrades: mergedStarUpgrades,
-            claimedMilestones,
-          };
+          if (!raw) return createDefaultState();
+          return sanitizeParsedState(JSON.parse(raw));
         } catch (err) {
           console.error('Failed to load save from localStorage:', err);
-          return fallback;
+          return createDefaultState();
         }
       }
 
@@ -959,53 +982,34 @@
       // =========================================================================
       // Economy & Stat Calculations
       // =========================================================================
-      function getUpgradeCount(id) {
-        return Number(state.upgrades[id] || 0);
-      }
-
-      function getGoldenUpgradeLevel(id) {
-        return Number(state.goldenUpgrades[id] || 0);
-      }
-
-      function getStarUpgradeLevel(id) {
-        return Number(state.starUpgrades[id] || 0);
-      }
+      function getUpgradeCount(id) { return Number(state.upgrades[id] || 0); }
+      function getGoldenUpgradeLevel(id) { return Number(state.goldenUpgrades[id] || 0); }
+      function getStarUpgradeLevel(id) { return Number(state.starUpgrades[id] || 0); }
 
       function getTotalUpgradesOwned() {
-        let sum = 0;
-        for (const def of UPGRADE_DEFS) {
-          sum += getUpgradeCount(def.id);
-        }
-        return sum;
+        return UPGRADE_DEFS.reduce((sum, def) => sum + getUpgradeCount(def.id), 0);
       }
 
       function getSolarDiscountMultiplier() {
-        const discountLvl = getGoldenUpgradeLevel('solar_discount');
-        return Math.max(0.5, 1 - discountLvl * 0.04);
+        return Math.max(0.5, 1 - getGoldenUpgradeLevel('solar_discount') * 0.04);
       }
 
       function getSingleUpgradeCostAtOffset(def, offset = 0) {
         const owned = getUpgradeCount(def.id) + offset;
-        const rawCost = def.baseCost * Math.pow(def.costScale, owned);
-        return Math.max(1, Math.floor(rawCost * getSolarDiscountMultiplier()));
+        return Math.max(1, Math.floor(def.baseCost * Math.pow(def.costScale, owned) * getSolarDiscountMultiplier()));
       }
 
       function getUpgradePurchaseQuote(def, mode = buyMode) {
         const currentVenus = Math.floor(state.venus);
-
         if (mode === '1') {
           const cost = getSingleUpgradeCostAtOffset(def, 0);
           return { count: 1, cost, affordable: currentVenus >= cost };
         }
-
         if (mode === '10') {
           let totalCost = 0;
-          for (let i = 0; i < 10; i += 1) {
-            totalCost += getSingleUpgradeCostAtOffset(def, i);
-          }
+          for (let i = 0; i < 10; i += 1) totalCost += getSingleUpgradeCostAtOffset(def, i);
           return { count: 10, cost: totalCost, affordable: currentVenus >= totalCost };
         }
-
         let count = 0;
         let totalCost = 0;
         while (count < 500) {
@@ -1014,49 +1018,24 @@
           totalCost += nextCost;
           count += 1;
         }
-
-        if (count === 0) {
-          const firstCost = getSingleUpgradeCostAtOffset(def, 0);
-          return { count: 1, cost: firstCost, affordable: false };
-        }
-
+        if (count === 0) return { count: 1, cost: getSingleUpgradeCostAtOffset(def, 0), affordable: false };
         return { count, cost: totalCost, affordable: true };
       }
 
-      function getGoldenUpgradeCost(def) {
-        const level = getGoldenUpgradeLevel(def.id);
-        return def.baseCost + level * def.costStep;
-      }
-
-      function getStarUpgradeCost(def) {
-        const level = getStarUpgradeLevel(def.id);
-        return def.baseCost + level * def.costStep;
-      }
-
-      function getMilestoneBonusMultiplier() {
-        return state.claimedMilestones.length * 0.05;
-      }
-
-      function getAstralOverdriveMultiplier() {
-        const lvl = getStarUpgradeLevel('astral_overdrive');
-        return Math.pow(1.45, lvl);
-      }
+      function getGoldenUpgradeCost(def) { return def.baseCost + getGoldenUpgradeLevel(def.id) * def.costStep; }
+      function getStarUpgradeCost(def) { return def.baseCost + getStarUpgradeLevel(def.id) * def.costStep; }
+      function getMilestoneBonusMultiplier() { return state.claimedMilestones.length * 0.05; }
+      function getAchievementBonusMultiplier() { return state.unlockedAchievements.length * ACHIEVEMENT_BONUS_PER_UNLOCK; }
+      function getAstralOverdriveMultiplier() { return Math.pow(1.45, getStarUpgradeLevel('astral_overdrive')); }
 
       function getGeneratorSynergyMultiplier() {
         const synergyLvl = getStarUpgradeLevel('generator_synergy');
         if (synergyLvl <= 0) return 1;
-        const tiers = Math.floor(getTotalUpgradesOwned() / 25);
-        return 1 + tiers * synergyLvl * 0.05;
+        return 1 + Math.floor(getTotalUpgradesOwned() / 25) * synergyLvl * 0.05;
       }
 
-      function getFrenzyMultiplier(now = Date.now()) {
-        return now < frenzyEndTime ? 2 : 1;
-      }
-
-      function getRebirthGainAmount() {
-        const overdriveLvl = getStarUpgradeLevel('rebirth_overdrive');
-        return Number((0.5 + overdriveLvl * 0.25).toFixed(2));
-      }
+      function getFrenzyMultiplier(now = Date.now()) { return now < frenzyEndTime ? 2 : 1; }
+      function getRebirthGainAmount() { return Number((0.5 + getStarUpgradeLevel('rebirth_overdrive') * 0.25).toFixed(2)); }
 
       function getRebirthRequirements() {
         const breakerLvl = getStarUpgradeLevel('gate_breaker');
@@ -1067,70 +1046,49 @@
       }
 
       function getEffectiveMultiplier() {
-        const overclockLevel = getGoldenUpgradeLevel('orbital_overclock');
-        const overclockBonus = overclockLevel * 0.15;
+        const overclockBonus = getGoldenUpgradeLevel('orbital_overclock') * 0.15;
         const milestoneBonus = getMilestoneBonusMultiplier();
+        const achBonus = getAchievementBonusMultiplier();
         const astralMult = getAstralOverdriveMultiplier();
         const synergyMult = getGeneratorSynergyMultiplier();
         const frenzyMult = getFrenzyMultiplier();
-        return Number(((state.multiplier + overclockBonus + milestoneBonus) * astralMult * synergyMult * frenzyMult).toFixed(2));
+        return Number(((state.multiplier + overclockBonus + milestoneBonus + achBonus) * astralMult * synergyMult * frenzyMult).toFixed(2));
       }
 
       function getResonanceCpsMultiplier() {
-        const resonanceCount = getUpgradeCount('rebirth_resonance');
-        const apexCount = getUpgradeCount('apex_resonance');
-        return 1 + resonanceCount * state.rebirths * 0.08 + apexCount * state.rebirths * 0.2;
+        return 1 + getUpgradeCount('rebirth_resonance') * state.rebirths * 0.08 + getUpgradeCount('apex_resonance') * state.rebirths * 0.2;
       }
 
       function getResonanceClickMultiplier() {
-        const resonanceCount = getUpgradeCount('rebirth_resonance');
-        const apexCount = getUpgradeCount('apex_resonance');
-        return 1 + resonanceCount * state.rebirths * 0.05 + apexCount * state.rebirths * 0.12;
+        return 1 + getUpgradeCount('rebirth_resonance') * state.rebirths * 0.05 + getUpgradeCount('apex_resonance') * state.rebirths * 0.12;
       }
 
       function getCps() {
         let baseCps = 0;
         for (const def of UPGRADE_DEFS) {
-          if (def.cpsBonus > 0) {
-            baseCps += def.cpsBonus * getUpgradeCount(def.id);
-          }
+          if (def.cpsBonus > 0) baseCps += def.cpsBonus * getUpgradeCount(def.id);
         }
-
-        const total = baseCps * getResonanceCpsMultiplier() * getEffectiveMultiplier();
-        return Math.max(0, total);
+        return Math.max(0, baseCps * getResonanceCpsMultiplier() * getEffectiveMultiplier());
       }
 
       function getClickPower() {
         let baseClick = 1;
         for (const def of UPGRADE_DEFS) {
-          if (def.clickBonus > 0) {
-            baseClick += def.clickBonus * getUpgradeCount(def.id);
-          }
+          if (def.clickBonus > 0) baseClick += def.clickBonus * getUpgradeCount(def.id);
         }
-
-        const midasLevel = getGoldenUpgradeLevel('midas_spark');
-        const midasMult = 1 + midasLevel * 0.25;
-
-        const supernovaLevel = getStarUpgradeLevel('click_supernova');
-        const supernovaBonus = getCps() * (supernovaLevel * 0.08);
-
-        const total = baseClick * getResonanceClickMultiplier() * midasMult * getEffectiveMultiplier() + supernovaBonus;
-        return Math.max(1, Math.floor(total));
+        const midasMult = 1 + getGoldenUpgradeLevel('midas_spark') * 0.25;
+        const supernovaBonus = getCps() * (getStarUpgradeLevel('click_supernova') * 0.08);
+        return Math.max(1, Math.floor(baseClick * getResonanceClickMultiplier() * midasMult * getEffectiveMultiplier() + supernovaBonus));
       }
 
       function canRebirth() {
         const reqs = getRebirthRequirements();
-        return (
-          getUpgradeCount('apex_resonance') >= reqs.apexReq &&
-          getUpgradeCount('supernova_matrix') >= reqs.supernovaReq
-        );
+        return getUpgradeCount('apex_resonance') >= reqs.apexReq && getUpgradeCount('supernova_matrix') >= reqs.supernovaReq;
       }
 
       function getPendingStarPoints() {
         if (state.venus < ASCENSION_MIN_VENUS) return 0;
-        const baseStars = Math.max(1, Math.floor(Math.sqrt(state.venus / ASCENSION_MIN_VENUS)));
-        const goldenStormBonus = getStarUpgradeLevel('golden_storm');
-        return baseStars + goldenStormBonus;
+        return Math.max(1, Math.floor(Math.sqrt(state.venus / ASCENSION_MIN_VENUS))) + getStarUpgradeLevel('golden_storm');
       }
 
       function applyStarterPack() {
@@ -1143,172 +1101,151 @@
       function applyOfflineCosmicEcho() {
         const echoLvl = getStarUpgradeLevel('cosmic_echo');
         if (echoLvl <= 0 || !state.lastSavedAt) return;
-
         const elapsedSec = Math.min(MAX_OFFLINE_SECONDS, Math.max(0, (Date.now() - state.lastSavedAt) / 1000));
         if (elapsedSec < 5) return;
-
-        const currentCps = getCps();
-        if (currentCps <= 0) return;
-
-        const echoRate = echoLvl * 0.1;
-        const earned = Math.floor(currentCps * elapsedSec * echoRate);
+        const earned = Math.floor(getCps() * elapsedSec * echoLvl * 0.1);
         if (earned > 0) {
           state.venus += earned;
           state.totalVenusEarned += earned;
-          showToast(`Cosmic Echo earned +${formatNumber(earned)} Venus while you were away!`, true);
+          showToast(`Cosmic Echo earned +${formatNumber(earned)} Venus while away!`, true);
         }
       }
 
       // =========================================================================
-      // Formatting & UI Feedback Helpers
+      // Achievements & Peaks Tracking
+      // =========================================================================
+      function syncPeaksAndAchievements() {
+        if (state.venus > state.stats.highestVenus) state.stats.highestVenus = state.venus;
+        const cps = getCps();
+        if (cps > state.stats.highestCps) state.stats.highestCps = cps;
+
+        let unlockedNew = false;
+        for (const def of ACHIEVEMENT_DEFS) {
+          if (!state.unlockedAchievements.includes(def.id) && def.check(state)) {
+            state.unlockedAchievements.push(def.id);
+            unlockedNew = true;
+            showToast(`Achievement Unlocked: ${def.title} (+2% Output)`, true);
+          }
+        }
+        if (unlockedNew) saveState();
+      }
+
+      // =========================================================================
+      // Formatting & Visual Feedback (4ms-Safe Particle Caps)
       // =========================================================================
       const NUMBER_SUFFIXES = [
-        { value: 1e33, suffix: 'Dc' },
-        { value: 1e30, suffix: 'No' },
-        { value: 1e27, suffix: 'Oc' },
-        { value: 1e24, suffix: 'Sp' },
-        { value: 1e21, suffix: 'Sx' },
-        { value: 1e18, suffix: 'Qi' },
-        { value: 1e15, suffix: 'Qa' },
-        { value: 1e12, suffix: 'T' },
-        { value: 1e9, suffix: 'B' },
-        { value: 1e6, suffix: 'M' },
+        { value: 1e33, suffix: 'Dc' }, { value: 1e30, suffix: 'No' }, { value: 1e27, suffix: 'Oc' },
+        { value: 1e24, suffix: 'Sp' }, { value: 1e21, suffix: 'Sx' }, { value: 1e18, suffix: 'Qi' },
+        { value: 1e15, suffix: 'Qa' }, { value: 1e12, suffix: 'T' }, { value: 1e9, suffix: 'B' }, { value: 1e6, suffix: 'M' },
       ];
 
       function formatScaledValue(num, allowDecimals = false) {
         const safe = Number.isFinite(num) ? Math.max(0, num) : 0;
         if (safe === 0) return '0';
-
         if (safe < 1000000) {
-          if (allowDecimals && safe < 10) {
-            return Number.isInteger(safe) ? String(safe) : safe.toFixed(1);
-          }
+          if (allowDecimals && safe < 10) return Number.isInteger(safe) ? String(safe) : safe.toFixed(1);
           return Math.floor(safe).toLocaleString('en-US');
         }
-
         for (const entry of NUMBER_SUFFIXES) {
-          if (safe >= entry.value) {
-            return `${(safe / entry.value).toFixed(2)}${entry.suffix}`;
-          }
+          if (safe >= entry.value) return `${(safe / entry.value).toFixed(2)}${entry.suffix}`;
         }
-
         return safe.toExponential(2);
       }
 
-      function formatNumber(num) {
-        return formatScaledValue(num, false);
-      }
+      function formatNumber(num) { return formatScaledValue(num, false); }
+      function formatCps(cps) { return formatScaledValue(cps, true); }
+      function formatMultiplier(mult) { return `${(Number.isFinite(mult) ? mult : 1).toFixed(2).replace(/0$/, '')}x`; }
 
-      function formatCps(cps) {
-        return formatScaledValue(cps, true);
-      }
-
-      function formatMultiplier(mult) {
-        const val = Number.isFinite(mult) ? mult : 1;
-        return `${val.toFixed(2).replace(/0$/, '')}x`;
+      function formatDuration(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}h ${m}m ${r}s`;
+        if (m > 0) return `${m}m ${r}s`;
+        return `${r}s`;
       }
 
       function showToast(message, isGold = false) {
         const banner = document.getElementById('toastBanner');
         const textEl = document.getElementById('toastText');
         if (!banner || !textEl) return;
-
         textEl.textContent = message;
-
-        banner.classList.remove('border-purple-300/30', 'border-amber-400/50', 'text-amber-200');
-        if (isGold) {
-          banner.classList.add('border-amber-400/50', 'text-amber-200');
-        } else {
-          banner.classList.add('border-purple-300/30');
-        }
-
+        banner.classList.toggle('border-amber-400/50', isGold);
+        banner.classList.toggle('text-amber-200', isGold);
+        banner.classList.toggle('border-purple-300/30', !isGold);
         banner.classList.remove('opacity-0', 'translate-y-4');
         banner.classList.add('opacity-100', 'translate-y-0');
-
-        if (toastTimer) {
-          window.clearTimeout(toastTimer);
-        }
+        if (toastTimer) window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(() => {
           banner.classList.remove('opacity-100', 'translate-y-0');
           banner.classList.add('opacity-0', 'translate-y-4');
-        }, 3000);
+        }, 3100);
+      }
+
+      function trimFxNodes(selector, maxNodes) {
+        const nodes = document.querySelectorAll(selector);
+        const excess = nodes.length - maxNodes;
+        for (let i = 0; i < excess; i += 1) nodes[i].remove();
+      }
+
+      function spawnClickRipple(x, y) {
+        trimFxNodes('.click-ripple', MAX_RIPPLE_NODES - 1);
+        const el = document.createElement('div');
+        el.className = 'click-ripple';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+        window.setTimeout(() => el.remove(), 540);
       }
 
       function spawnFloatingNumber(text, x, y, variant = 'click') {
+        trimFxNodes('.floating-number', MAX_FLOATING_NODES - 1);
         const el = document.createElement('div');
         el.className = 'floating-number';
         el.textContent = text;
         el.style.left = `${x}px`;
         el.style.top = `${y}px`;
-
-        if (variant === 'golden') {
-          el.classList.add('text-base', 'sm:text-lg', 'text-amber-300');
-        } else if (variant === 'milestone') {
-          el.classList.add('text-base', 'sm:text-lg', 'text-fuchsia-300');
-        } else {
-          el.classList.add('text-sm', 'sm:text-base', 'text-purple-100');
-        }
-
+        if (variant === 'golden') el.classList.add('text-base', 'sm:text-lg', 'text-amber-300');
+        else if (variant === 'milestone') el.classList.add('text-base', 'sm:text-lg', 'text-fuchsia-300');
+        else el.classList.add('text-sm', 'sm:text-base', 'text-purple-100');
         document.body.appendChild(el);
-        window.setTimeout(() => {
-          if (el.parentNode) {
-            el.parentNode.removeChild(el);
-          }
-        }, 760);
+        window.setTimeout(() => el.remove(), 780);
       }
 
       // =========================================================================
-      // Milestone Bonuses System (based on current live state.venus)
+      // Milestones & Drifting Golden Venus
       // =========================================================================
       function checkMilestones() {
         let unlockedAny = false;
-
         for (const threshold of MILESTONE_THRESHOLDS) {
           if (state.venus >= threshold && !state.claimedMilestones.includes(threshold)) {
             state.claimedMilestones.push(threshold);
             unlockedAny = true;
-
             const bonus = Math.max(100, Math.floor(threshold * 0.25));
             state.venus += bonus;
             state.totalVenusEarned += bonus;
-
-            const centerX = window.innerWidth * 0.5;
-            const centerY = window.innerHeight * 0.38;
-            spawnFloatingNumber(`+${formatNumber(bonus)}`, centerX, centerY, 'milestone');
+            spawnFloatingNumber(`+${formatNumber(bonus)}`, window.innerWidth * 0.5, window.innerHeight * 0.38, 'milestone');
             showToast(`Milestone ${formatNumber(threshold)}! +${formatNumber(bonus)} Venus & +0.05x Mult!`, true);
           }
         }
-
-        if (unlockedAny) {
-          saveState();
-        }
+        if (unlockedAny) saveState();
       }
 
-      // =========================================================================
-      // Drifting Golden Venus Spawner (rAF Motion Loop + Magnet & Frenzy)
-      // =========================================================================
       function clearGoldenOrb() {
         if (goldenDriftRafId) {
           window.cancelAnimationFrame(goldenDriftRafId);
           goldenDriftRafId = null;
         }
-        if (activeGoldenOrb && activeGoldenOrb.parentNode) {
-          activeGoldenOrb.parentNode.removeChild(activeGoldenOrb);
-        }
+        if (activeGoldenOrb && activeGoldenOrb.parentNode) activeGoldenOrb.parentNode.removeChild(activeGoldenOrb);
         activeGoldenOrb = null;
       }
 
       function scheduleNextGoldenVenus() {
-        if (goldenSpawnTimer) {
-          window.clearTimeout(goldenSpawnTimer);
-        }
-
+        if (goldenSpawnTimer) window.clearTimeout(goldenSpawnTimer);
         const rushLevel = getGoldenUpgradeLevel('golden_rush');
         const speedFactor = Math.max(0.55, 1 - rushLevel * 0.08);
-        const minMs = Math.floor(18000 * speedFactor);
-        const maxMs = Math.floor(26000 * speedFactor);
-        const delay = minMs + Math.random() * Math.max(2000, maxMs - minMs);
-
+        const delay = Math.floor(18000 * speedFactor) + Math.random() * Math.max(2000, Math.floor(8000 * speedFactor));
         goldenSpawnTimer = window.setTimeout(() => {
           spawnGoldenVenus();
           scheduleNextGoldenVenus();
@@ -1316,39 +1253,41 @@
       }
 
       function claimGoldenOrbReward(hitX, hitY, viaMagnet = false) {
-        const clickPower = getClickPower();
-        const cps = getCps();
+        const now = Date.now();
+        const wasInFrenzy = now < frenzyEndTime;
         const stormMult = Math.pow(3, getStarUpgradeLevel('golden_storm'));
-        const bonusVenus = Math.max(50, Math.floor(Math.max(clickPower * 12, cps * 5) * stormMult));
-
+        const bonusVenus = Math.max(50, Math.floor(Math.max(getClickPower() * 12, getCps() * 5) * stormMult));
         const luckyLvl = getGoldenUpgradeLevel('lucky_streak');
         const bonusGolden = Math.random() < luckyLvl * 0.1 ? 2 : 1;
 
         state.venus += bonusVenus;
         state.totalVenusEarned += bonusVenus;
         state.goldenVenuses += bonusGolden;
+        state.stats.goldenCaught += bonusGolden;
+        if (viaMagnet) state.stats.magnetCaught += 1;
+        if (wasInFrenzy) state.stats.frenzyCatches += 1;
 
         const frenzyLvl = getGoldenUpgradeLevel('frenzy_surge');
         let frenzyMsg = '';
         if (frenzyLvl > 0) {
           const frenzySec = 15 + frenzyLvl * 5;
-          frenzyEndTime = Date.now() + frenzySec * 1000;
+          frenzyDurationMs = frenzySec * 1000;
+          frenzyEndTime = now + frenzyDurationMs;
           frenzyMsg = ` • ⚡ 2x Frenzy (${frenzySec}s)!`;
         }
 
-        const prefix = viaMagnet ? 'Magnet pulled' : 'Caught';
         spawnFloatingNumber(`+${formatNumber(bonusVenus)} • +${bonusGolden} ✦`, hitX, hitY, 'golden');
-        showToast(`${prefix} a Golden Venus! +${formatNumber(bonusVenus)} Venus & +${bonusGolden} ✦${frenzyMsg}`, true);
+        showToast(`${viaMagnet ? 'Magnet pulled' : 'Caught'} a Golden Venus! +${formatNumber(bonusVenus)} Venus & +${bonusGolden} ✦${frenzyMsg}`, true);
 
         clearGoldenOrb();
         checkMilestones();
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
       }
 
       function spawnGoldenVenus() {
         if (activeGoldenOrb) return;
-
         const orb = document.createElement('button');
         orb.type = 'button';
         orb.className = 'golden-venus-orb';
@@ -1361,20 +1300,14 @@
         const fromLeft = Math.random() < 0.5;
         const startX = fromLeft ? margin : maxX;
         const targetX = fromLeft ? maxX : margin;
-
         orb.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
 
-        const rushLevel = getGoldenUpgradeLevel('golden_rush');
-        const lifetimeMs = 7500 + rushLevel * 1100;
-
+        const lifetimeMs = 7500 + getGoldenUpgradeLevel('golden_rush') * 1100;
         orb.addEventListener('pointerdown', (event) => {
-          event.preventDefault();
+          if (typeof event.button === 'number' && event.button > 0) return;
           event.stopPropagation();
-
           const rect = orb.getBoundingClientRect();
-          const hitX = event.clientX || rect.left + rect.width / 2;
-          const hitY = event.clientY || rect.top + rect.height / 2;
-          claimGoldenOrbReward(hitX, hitY, false);
+          claimGoldenOrbReward(event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2, false);
         });
 
         document.body.appendChild(orb);
@@ -1385,73 +1318,83 @@
 
         function driftStep(now) {
           if (!activeGoldenOrb || activeGoldenOrb !== orb) return;
-          const elapsed = now - spawnStartTime;
-          const progress = Math.min(1, elapsed / lifetimeMs);
-
+          const progress = Math.min(1, (now - spawnStartTime) / lifetimeMs);
           const currentX = startX + (targetX - startX) * progress;
           const currentY = startY + Math.sin(progress * Math.PI) * waveAmp;
           orb.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
-
           if (progress < 1) {
             goldenDriftRafId = window.requestAnimationFrame(driftStep);
           } else {
             const magnetLvl = getGoldenUpgradeLevel('golden_magnet');
-            if (magnetLvl > 0 && Math.random() < magnetLvl * 0.2) {
-              claimGoldenOrbReward(currentX + 33, currentY + 33, true);
-            } else {
-              clearGoldenOrb();
-            }
+            if (magnetLvl > 0 && Math.random() < magnetLvl * 0.2) claimGoldenOrbReward(currentX + 33, currentY + 33, true);
+            else clearGoldenOrb();
           }
         }
-
         goldenDriftRafId = window.requestAnimationFrame(driftStep);
       }
 
       // =========================================================================
-      // Core Game Actions (Click, Buy Upgrade, Rebirth, Ascend, Reset)
+      // Core Actions (4ms Autoclicker-Safe Input Handling)
       // =========================================================================
-      function handleOrbPress(event) {
-        event.preventDefault();
-
+      function resetOrbTransform() {
         const orbBtn = document.getElementById('venusOrbBtn');
-        if (orbBtn) {
-          orbBtn.classList.add('is-pressed');
-          window.setTimeout(() => orbBtn.classList.remove('is-pressed'), 95);
-        }
+        if (orbBtn) orbBtn.style.transform = '';
+      }
 
+      function handleOrbPress(event) {
+        if (typeof event.button === 'number' && event.button > 0) return;
+
+        const now = performance.now();
+        const orbBtn = document.getElementById('venusOrbBtn');
         const gain = getClickPower();
         state.venus += gain;
         state.totalVenusEarned += gain;
+        state.stats.totalClicks += 1;
 
-        let x = window.innerWidth * 0.5;
-        let y = window.innerHeight * 0.45;
-        if (event && typeof event.clientX === 'number' && event.clientX > 0) {
-          x = event.clientX + (Math.random() * 24 - 12);
-          y = event.clientY - 12;
-        } else if (orbBtn) {
-          const rect = orbBtn.getBoundingClientRect();
-          x = rect.left + rect.width * (0.35 + Math.random() * 0.3);
-          y = rect.top + rect.height * 0.3;
+        if (now - lastParticleTime >= PARTICLE_COOLDOWN_MS) {
+          lastParticleTime = now;
+          let x = window.innerWidth * 0.5;
+          let y = window.innerHeight * 0.45;
+          if (typeof event.clientX === 'number' && event.clientX > 0) {
+            x = event.clientX;
+            y = event.clientY;
+          } else if (orbBtn) {
+            const rect = orbBtn.getBoundingClientRect();
+            x = rect.left + rect.width * (0.35 + Math.random() * 0.3);
+            y = rect.top + rect.height * 0.3;
+          }
+
+          if (orbBtn && now - lastOrbTiltTime >= 65) {
+            lastOrbTiltTime = now;
+            const rect = orbBtn.getBoundingClientRect();
+            const nx = ((x - (rect.left + rect.width / 2)) / Math.max(1, rect.width / 2)) * 8;
+            const ny = ((y - (rect.top + rect.height / 2)) / Math.max(1, rect.height / 2)) * 8;
+            orbBtn.style.transform = `perspective(700px) rotateX(${(-ny).toFixed(1)}deg) rotateY(${nx.toFixed(1)}deg) scale(0.945)`;
+            if (orbResetTimer) window.clearTimeout(orbResetTimer);
+            orbResetTimer = window.setTimeout(resetOrbTransform, 115);
+          }
+
+          spawnClickRipple(x, y);
+          spawnFloatingNumber(`+${formatNumber(gain)}`, x + (Math.random() * 20 - 10), y - 12, 'click');
         }
 
-        spawnFloatingNumber(`+${formatNumber(gain)}`, x, y, 'click');
-        checkMilestones();
-        saveState();
-        renderStatsOnly();
-        renderUpgradeAffordability();
+        // Heavy checks (milestones, achievements, localStorage) run on loop ticks to prevent 4ms stalls.
+        pendingStatsRender = true;
+        pendingAffordabilityRender = true;
       }
 
       function buyUpgrade(upgradeId) {
         const def = UPGRADE_DEFS.find((item) => item.id === upgradeId);
         if (!def) return;
-
         const quote = getUpgradePurchaseQuote(def, buyMode);
         if (!quote.affordable || quote.count <= 0) return;
 
         state.venus -= quote.cost;
         state.upgrades[def.id] = getUpgradeCount(def.id) + quote.count;
+        state.stats.upgradesBought += quote.count;
 
         checkMilestones();
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
       }
@@ -1459,17 +1402,15 @@
       function buyGoldenUpgrade(goldenId) {
         const def = GOLDEN_UPGRADE_DEFS.find((item) => item.id === goldenId);
         if (!def) return;
-
         const currentLevel = getGoldenUpgradeLevel(def.id);
         if (currentLevel >= def.maxLevel) return;
-
         const cost = getGoldenUpgradeCost(def);
         if (state.goldenVenuses < cost) return;
 
         state.goldenVenuses -= cost;
         state.goldenUpgrades[def.id] = currentLevel + 1;
-
         showToast(`Upgraded ${def.name} to Lv. ${currentLevel + 1}!`, true);
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
         renderGoldenStashModal();
@@ -1478,10 +1419,8 @@
       function buyStarUpgrade(starId) {
         const def = STAR_UPGRADE_DEFS.find((item) => item.id === starId);
         if (!def) return;
-
         const currentLevel = getStarUpgradeLevel(def.id);
         if (currentLevel >= def.maxLevel) return;
-
         const cost = getStarUpgradeCost(def);
         if (state.starPoints < cost) return;
 
@@ -1489,12 +1428,9 @@
         state.starPointsSpentTotal += cost;
         state.starUpgrades[def.id] = currentLevel + 1;
 
-        if (starId === 'starter_pack') {
-          state.upgrades.neon_spark = (state.upgrades.neon_spark || 0) + 10;
-          state.upgrades.venus_bot = (state.upgrades.venus_bot || 0) + 5;
-        }
-
+        // Fixed v1.45 double-grant bug: Starter Pack applies on Rebirth/Ascension resets only.
         showToast(`Unlocked ${def.name} Lv. ${currentLevel + 1}!`, true);
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
         renderAscensionModal();
@@ -1502,19 +1438,14 @@
 
       function performRebirth() {
         if (!canRebirth()) return;
-
         const multGain = getRebirthGainAmount();
-
         state.rebirths += 1;
         state.multiplier = Number((state.multiplier + multGain).toFixed(2));
         state.venus = 0;
-
-        for (const def of UPGRADE_DEFS) {
-          state.upgrades[def.id] = 0;
-        }
+        for (const def of UPGRADE_DEFS) state.upgrades[def.id] = 0;
         applyStarterPack();
-
         showToast(`Rebirth #${state.rebirths} complete! +${multGain.toFixed(2)}x multiplier`, true);
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
       }
@@ -1522,19 +1453,15 @@
       function performAscension() {
         const gainedStars = getPendingStarPoints();
         if (gainedStars <= 0) return;
-
         state.starPoints += gainedStars;
         state.ascensions += 1;
         state.venus = 0;
         state.rebirths = 0;
         state.multiplier = 1.0;
-
-        for (const def of UPGRADE_DEFS) {
-          state.upgrades[def.id] = 0;
-        }
+        for (const def of UPGRADE_DEFS) state.upgrades[def.id] = 0;
         applyStarterPack();
-
         showToast(`Ascended! Earned +${formatNumber(gainedStars)} Star Points (★)`, true);
+        syncPeaksAndAchievements();
         saveState();
         renderUI();
         renderAscensionModal();
@@ -1544,302 +1471,308 @@
         clearGoldenOrb();
         frenzyEndTime = 0;
         state = createDefaultState();
-        try {
-          window.localStorage.removeItem(STORAGE_KEY);
-        } catch (err) {
-          console.error('Failed to clear localStorage:', err);
-        }
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) { console.error(err); }
         closeModal('hardResetModal');
         closeModal('goldenStashModal');
         closeModal('ascensionModal');
+        closeModal('hubModal');
         showToast('Game progress reset.');
         renderUI();
       }
 
       // =========================================================================
-      // Rendering Functions
+      // Rendering
       // =========================================================================
-      function renderFrenzyBadge(now = Date.now()) {
-        const badge = document.getElementById('frenzyBadge');
+      function renderFrenzyBar(now = Date.now()) {
+        const wrap = document.getElementById('frenzyBarWrap');
         const timerEl = document.getElementById('frenzyTimerText');
-        if (!badge || !timerEl) return;
+        const barEl = document.getElementById('frenzyProgressBar');
+        if (!wrap || !timerEl || !barEl) return;
 
         if (now < frenzyEndTime) {
-          const remSec = Math.max(1, Math.ceil((frenzyEndTime - now) / 1000));
-          badge.classList.remove('hidden');
-          badge.classList.add('inline-flex');
-          timerEl.textContent = `${remSec}s`;
+          const remMs = frenzyEndTime - now;
+          const pct = Math.max(0, Math.min(100, (remMs / Math.max(1000, frenzyDurationMs)) * 100));
+          wrap.classList.remove('hidden');
+          timerEl.textContent = `${(remMs / 1000).toFixed(1)}s`;
+          barEl.style.width = `${pct.toFixed(1)}%`;
         } else {
-          badge.classList.add('hidden');
-          badge.classList.remove('inline-flex');
+          wrap.classList.add('hidden');
         }
       }
 
       function renderStatsOnly() {
-        const balanceEl = document.getElementById('venusBalanceDisplay');
-        const cpsEl = document.getElementById('cpsDisplay');
-        const clickEl = document.getElementById('clickPowerDisplay');
-        const multEl = document.getElementById('multiplierDisplay');
-        const rebirthsEl = document.getElementById('rebirthsDisplay');
-        const starPointsEl = document.getElementById('starPointsDisplay');
-        const headerStarsEl = document.getElementById('headerStarPointsBadge');
-
-        if (balanceEl) balanceEl.textContent = formatNumber(state.venus);
-        if (cpsEl) cpsEl.textContent = formatCps(getCps());
-        if (clickEl) clickEl.textContent = formatNumber(getClickPower());
-        if (multEl) multEl.textContent = formatMultiplier(getEffectiveMultiplier());
-        if (rebirthsEl) rebirthsEl.textContent = String(state.rebirths);
-        if (starPointsEl) starPointsEl.textContent = `${formatNumber(state.starPoints)} ★`;
-        if (headerStarsEl) headerStarsEl.textContent = `${formatNumber(state.starPoints)} ★`;
-
-        renderFrenzyBadge();
-
-        const stashBtn = document.getElementById('goldenStashBtn');
-        const stashBadge = document.getElementById('goldenStashBadge');
-
-        if (stashBtn) {
-          stashBtn.classList.remove('hidden');
-          stashBtn.classList.add('inline-flex');
-        }
-        if (stashBadge) {
-          stashBadge.textContent = String(state.goldenVenuses);
-        }
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setText('venusBalanceDisplay', formatNumber(state.venus));
+        setText('cpsDisplay', formatCps(getCps()));
+        setText('clickPowerDisplay', formatNumber(getClickPower()));
+        setText('multiplierDisplay', formatMultiplier(getEffectiveMultiplier()));
+        setText('rebirthsDisplay', String(state.rebirths));
+        setText('starPointsDisplay', `${formatNumber(state.starPoints)} ★`);
+        setText('headerStarPointsBadge', `${formatNumber(state.starPoints)} ★`);
+        setText('goldenStashBadge', String(state.goldenVenuses));
+        setText('headerAchBadge', `${state.unlockedAchievements.length}/${ACHIEVEMENT_DEFS.length}`);
+        setText('achBonusDisplay', `+${state.unlockedAchievements.length * 2}%`);
+        setText('saveStatusText', `Auto-saved locally • Build v${GAME_VERSION} • Played ${formatDuration(state.stats.playTimeSeconds)}`);
+        renderFrenzyBar();
+        pendingStatsRender = false;
       }
 
       function renderRebirthPanel() {
         const reqs = getRebirthRequirements();
         const apexCount = getUpgradeCount('apex_resonance');
         const supernovaCount = getUpgradeCount('supernova_matrix');
-        const clampedApex = Math.min(apexCount, reqs.apexReq);
-        const clampedSupernova = Math.min(supernovaCount, reqs.supernovaReq);
-
         const apexEl = document.getElementById('apexResonanceProgressText');
         const supernovaEl = document.getElementById('supernovaProgressText');
         const descEl = document.getElementById('rebirthDescText');
         const rebirthBtn = document.getElementById('rebirthBtn');
-        const currentMultEl = document.getElementById('currentMultText');
-        const nextMultEl = document.getElementById('nextMultText');
 
         if (apexEl) {
-          apexEl.textContent = `${clampedApex} / ${reqs.apexReq} Apex Resonance`;
+          apexEl.textContent = `${Math.min(apexCount, reqs.apexReq)} / ${reqs.apexReq} Apex Resonance`;
           apexEl.className = apexCount >= reqs.apexReq
-            ? 'rounded-lg border border-emerald-400/35 bg-emerald-950/50 px-2.5 py-1 text-xs font-semibold text-emerald-300 sm:text-sm'
-            : 'rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm';
+            ? 'rounded-lg border border-emerald-400/35 bg-emerald-950/50 px-2 py-0.5 text-[11px] font-semibold text-emerald-300'
+            : 'rounded-lg bg-purple-950/85 px-2 py-0.5 text-[11px] font-semibold text-purple-200';
         }
         if (supernovaEl) {
-          supernovaEl.textContent = `${clampedSupernova} / ${reqs.supernovaReq} Supernova Matrix`;
+          supernovaEl.textContent = `${Math.min(supernovaCount, reqs.supernovaReq)} / ${reqs.supernovaReq} Supernova Matrix`;
           supernovaEl.className = supernovaCount >= reqs.supernovaReq
-            ? 'rounded-lg border border-emerald-400/35 bg-emerald-950/50 px-2.5 py-1 text-xs font-semibold text-emerald-300 sm:text-sm'
-            : 'rounded-lg bg-purple-950/80 px-2.5 py-1 text-xs font-semibold text-purple-200 sm:text-sm';
+            ? 'rounded-lg border border-emerald-400/35 bg-emerald-950/50 px-2 py-0.5 text-[11px] font-semibold text-emerald-300'
+            : 'rounded-lg bg-purple-950/85 px-2 py-0.5 text-[11px] font-semibold text-purple-200';
         }
 
         const multGain = getRebirthGainAmount();
         if (descEl) {
-          descEl.innerHTML = `Own <span class="font-semibold text-purple-100">${reqs.apexReq} Apex Resonance</span> and <span class="font-semibold text-purple-100">${reqs.supernovaReq} Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+${multGain.toFixed(2)}x</span> multiplier (plus any Orbital Overclock or milestone bonuses).`;
+          descEl.innerHTML = `Own <span class="font-semibold text-purple-100">${reqs.apexReq} Apex Resonance</span> and <span class="font-semibold text-purple-100">${reqs.supernovaReq} Supernova Matrix</span> to rebirth. Resets run Venus &amp; core upgrades for a permanent <span class="font-semibold text-purple-100">+${multGain.toFixed(2)}x</span> multiplier.`;
         }
 
-        const currMult = state.multiplier;
-        const nextMult = Number((currMult + multGain).toFixed(2));
-        if (currentMultEl) currentMultEl.textContent = formatMultiplier(currMult);
-        if (nextMultEl) nextMultEl.textContent = formatMultiplier(nextMult);
-
-        if (rebirthBtn) {
-          rebirthBtn.disabled = !canRebirth();
-        }
+        const currMultEl = document.getElementById('currentMultText');
+        const nextMultEl = document.getElementById('nextMultText');
+        if (currMultEl) currMultEl.textContent = formatMultiplier(state.multiplier);
+        if (nextMultEl) nextMultEl.textContent = formatMultiplier(Number((state.multiplier + multGain).toFixed(2)));
+        if (rebirthBtn) rebirthBtn.disabled = !canRebirth();
       }
 
       function renderBuyModeButtons() {
-        const modeButtons = document.querySelectorAll('.buy-mode-btn');
-        modeButtons.forEach((btn) => {
-          const modeVal = btn.getAttribute('data-buy-mode');
-          const active = modeVal === buyMode;
+        document.querySelectorAll('.buy-mode-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-buy-mode') === buyMode;
           btn.className = active
             ? 'buy-mode-btn rounded-lg bg-purple-500/30 px-2.5 py-1 text-xs font-bold text-white transition'
             : 'buy-mode-btn rounded-lg px-2.5 py-1 text-xs font-bold text-purple-300/75 transition hover:text-white';
         });
       }
 
+      function applyUpgradeCardVisual(card, def, owned, quote, force = false) {
+        const affordable = quote.affordable;
+        const costText = `✦ ${formatNumber(quote.cost)}`;
+        const qtyLabel = buyMode === 'max' && affordable ? ` (x${quote.count})` : buyMode === '10' ? ' (x10)' : '';
+        const titleText = `${def.name}${qtyLabel}`;
+        const prev = upgradeCardCache.get(def.id);
+
+        if (
+          !force &&
+          prev &&
+          prev.affordable === affordable &&
+          prev.costText === costText &&
+          prev.titleText === titleText &&
+          prev.owned === owned
+        ) {
+          return;
+        }
+
+        card.disabled = !affordable;
+        card.className = [
+          `tier-${def.tier}`,
+          'group flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-left transition',
+          affordable
+            ? 'cursor-pointer border-purple-400/25 bg-space-850/90 hover:border-fuchsia-400/55 hover:bg-space-800'
+            : 'cursor-not-allowed border-purple-400/10 bg-space-950/55 opacity-65',
+        ].join(' ');
+
+        const titleEl = card.querySelector('[data-upgrade-title]');
+        if (titleEl && titleEl.textContent !== titleText) titleEl.textContent = titleText;
+
+        const costEl = card.querySelector('[data-upgrade-cost]');
+        if (costEl) {
+          costEl.textContent = costText;
+          costEl.className = `rounded-lg px-2 py-0.5 text-xs font-bold sm:text-sm ${affordable ? 'bg-amber-400/15 text-amber-300' : 'text-purple-200/60'}`;
+        }
+
+        const ownedEl = card.querySelector('[data-upgrade-owned]');
+        if (ownedEl && ownedEl.textContent !== `Owned: ${owned}`) ownedEl.textContent = `Owned: ${owned}`;
+
+        upgradeCardCache.set(def.id, { affordable, costText, titleText, owned });
+      }
+
       function renderUpgradesList() {
         const listEl = document.getElementById('upgradesList');
         if (!listEl) return;
-
         listEl.innerHTML = '';
+        upgradeCardCache.clear();
 
         for (const def of UPGRADE_DEFS) {
           const owned = getUpgradeCount(def.id);
           const quote = getUpgradePurchaseQuote(def, buyMode);
-          const affordable = quote.affordable;
-          const qtyLabel = buyMode === 'max' && affordable ? ` (x${quote.count})` : buyMode === '10' ? ' (x10)' : '';
 
           const card = document.createElement('button');
           card.type = 'button';
           card.dataset.upgradeId = def.id;
-          card.disabled = !affordable;
-          card.className = [
-            'group flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition',
-            affordable
-              ? 'cursor-pointer border-purple-400/25 bg-space-850/90 hover:border-fuchsia-400/55 hover:bg-space-800'
-              : 'cursor-not-allowed border-purple-400/10 bg-space-950/55 opacity-65',
-          ].join(' ');
-
           card.innerHTML = `
             <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-bold text-white sm:text-base">${def.name}${qtyLabel}</div>
-              <div class="mt-0.5 text-xs font-medium text-purple-200/75 sm:text-sm">${def.effectLabel}</div>
+              <div data-upgrade-title class="truncate text-sm font-bold text-white"></div>
+              <div class="mt-0.5 text-xs font-medium text-purple-200/75">${def.effectLabel}</div>
             </div>
             <div class="shrink-0 text-right">
-              <div data-upgrade-cost class="text-sm font-bold ${affordable ? 'text-amber-300' : 'text-purple-200/60'}">
-                ✦ ${formatNumber(quote.cost)}
-              </div>
-              <div class="mt-0.5 text-xs font-semibold text-purple-300/80">
-                Owned: ${owned}
-              </div>
+              <div data-upgrade-cost class="rounded-lg px-2 py-0.5 text-xs font-bold sm:text-sm"></div>
+              <div data-upgrade-owned class="mt-0.5 text-[11px] font-semibold text-purple-300/80"></div>
             </div>
           `;
-
+          applyUpgradeCardVisual(card, def, owned, quote, true);
           card.addEventListener('click', () => buyUpgrade(def.id));
           listEl.appendChild(card);
         }
+        pendingAffordabilityRender = false;
       }
 
       function renderUpgradeAffordability() {
         const listEl = document.getElementById('upgradesList');
         if (!listEl) return;
-
         for (const def of UPGRADE_DEFS) {
           const card = listEl.querySelector(`[data-upgrade-id="${def.id}"]`);
           if (!card) continue;
-
+          const owned = getUpgradeCount(def.id);
           const quote = getUpgradePurchaseQuote(def, buyMode);
-          const affordable = quote.affordable;
-          card.disabled = !affordable;
-          card.className = [
-            'group flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition',
-            affordable
-              ? 'cursor-pointer border-purple-400/25 bg-space-850/90 hover:border-fuchsia-400/55 hover:bg-space-800'
-              : 'cursor-not-allowed border-purple-400/10 bg-space-950/55 opacity-65',
-          ].join(' ');
+          applyUpgradeCardVisual(card, def, owned, quote, false);
+        }
+        pendingAffordabilityRender = false;
+      }
 
-          const costEl = card.querySelector('[data-upgrade-cost]');
-          if (costEl) {
-            costEl.textContent = `✦ ${formatNumber(quote.cost)}`;
-            costEl.className = `text-sm font-bold ${affordable ? 'text-amber-300' : 'text-purple-200/60'}`;
-          }
+      function renderHubModal() {
+        document.querySelectorAll('.hub-tab-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-hub-tab') === activeHubTab;
+          btn.className = active
+            ? 'hub-tab-btn flex-1 rounded-xl bg-fuchsia-500/25 px-3 py-2 text-xs font-bold text-white transition sm:text-sm'
+            : 'hub-tab-btn flex-1 rounded-xl px-3 py-2 text-xs font-bold text-purple-300/75 transition hover:text-white sm:text-sm';
+        });
+
+        document.getElementById('hubTabAchievements').classList.toggle('hidden', activeHubTab !== 'achievements');
+        document.getElementById('hubTabStats').classList.toggle('hidden', activeHubTab !== 'stats');
+        document.getElementById('hubTabSave').classList.toggle('hidden', activeHubTab !== 'save');
+
+        const unlockedCount = state.unlockedAchievements.length;
+        const totalCount = ACHIEVEMENT_DEFS.length;
+        const pct = totalCount > 0 ? (unlockedCount / totalCount) * 100 : 0;
+        document.getElementById('achProgressCount').textContent = `${unlockedCount} / ${totalCount}`;
+        document.getElementById('achTotalBonusText').textContent = `+${unlockedCount * 2}% Output`;
+        document.getElementById('achProgressBar').style.width = `${pct.toFixed(1)}%`;
+
+        const achList = document.getElementById('achievementsList');
+        achList.innerHTML = '';
+        for (const def of ACHIEVEMENT_DEFS) {
+          const unlocked = state.unlockedAchievements.includes(def.id);
+          const card = document.createElement('div');
+          card.className = unlocked
+            ? 'rounded-2xl border border-emerald-400/35 bg-emerald-950/25 p-3.5'
+            : 'rounded-2xl border border-purple-400/15 bg-space-950/60 p-3.5 opacity-65';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold ${unlocked ? 'text-emerald-200' : 'text-purple-200'}">${def.title}</span>
+              <span class="rounded-md px-2 py-0.5 text-[11px] font-bold ${unlocked ? 'bg-emerald-400/20 text-emerald-300' : 'bg-purple-900/60 text-purple-300/70'}">${unlocked ? 'Unlocked' : def.category}</span>
+            </div>
+            <p class="mt-1 text-xs text-purple-200/75">${def.desc}</p>
+          `;
+          achList.appendChild(card);
+        }
+
+        const statsGrid = document.getElementById('statsGrid');
+        const statRows = [
+          ['Total Clicks', formatNumber(state.stats.totalClicks)],
+          ['Golden Venuses Caught', formatNumber(state.stats.goldenCaught)],
+          ['Magnet Auto-Catches', formatNumber(state.stats.magnetCaught)],
+          ['Frenzy Catches', formatNumber(state.stats.frenzyCatches)],
+          ['Core Upgrades Bought', formatNumber(state.stats.upgradesBought)],
+          ['Peak Venus / Sec', formatCps(state.stats.highestCps)],
+          ['Peak Venus Balance', formatNumber(state.stats.highestVenus)],
+          ['Time Played', formatDuration(state.stats.playTimeSeconds)],
+          ['Achievement Bonus', `+${unlockedCount * 2}% Output`],
+        ];
+        statsGrid.innerHTML = statRows.map(([label, val]) => `
+          <div class="rounded-2xl border border-purple-400/15 bg-space-850/90 p-4">
+            <div class="text-xs font-medium text-purple-300/75">${label}</div>
+            <div class="mt-1 text-lg font-extrabold text-white">${val}</div>
+          </div>
+        `).join('');
+
+        const exportArea = document.getElementById('exportSaveArea');
+        if (exportArea) {
+          saveState();
+          exportArea.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
         }
       }
 
       function renderAscensionModal() {
-        const starsBalEl = document.getElementById('modalStarPointsBalance');
-        const currentVenusEl = document.getElementById('modalCurrentVenusText');
-        const ascCountEl = document.getElementById('modalAscensionsCount');
-        const gainPreviewEl = document.getElementById('ascendGainPreviewText');
-        const ascendBtn = document.getElementById('performAscendBtn');
-        const listEl = document.getElementById('starUpgradesList');
-
         const pendingStars = getPendingStarPoints();
+        document.getElementById('modalStarPointsBalance').textContent = `${formatNumber(state.starPoints)} ★`;
+        document.getElementById('modalCurrentVenusText').textContent = formatNumber(state.venus);
+        document.getElementById('modalAscensionsCount').textContent = String(state.ascensions);
+        document.getElementById('ascendGainPreviewText').textContent = formatNumber(pendingStars);
+        document.getElementById('performAscendBtn').disabled = pendingStars <= 0;
 
-        if (starsBalEl) starsBalEl.textContent = `${formatNumber(state.starPoints)} ★`;
-        if (currentVenusEl) currentVenusEl.textContent = formatNumber(state.venus);
-        if (ascCountEl) ascCountEl.textContent = String(state.ascensions);
-        if (gainPreviewEl) gainPreviewEl.textContent = formatNumber(pendingStars);
-        if (ascendBtn) ascendBtn.disabled = pendingStars <= 0;
-
-        if (!listEl) return;
+        const listEl = document.getElementById('starUpgradesList');
         listEl.innerHTML = '';
-
         for (const def of STAR_UPGRADE_DEFS) {
           const level = getStarUpgradeLevel(def.id);
           const isMaxed = level >= def.maxLevel;
           const cost = getStarUpgradeCost(def);
           const canAfford = !isMaxed && state.starPoints >= cost;
-
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-space-850/90 p-4';
-
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-sm font-bold text-amber-200 sm:text-base">${def.name}</span>
-                <span class="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
-                  Lv. ${level}/${def.maxLevel}
-                </span>
-                <span class="rounded-md bg-fuchsia-500/15 px-2 py-0.5 text-xs font-semibold text-fuchsia-200">
-                  ${def.formatBonus(level)}
-                </span>
+                <span class="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">Lv. ${level}/${def.maxLevel}</span>
+                <span class="rounded-md bg-fuchsia-500/15 px-2 py-0.5 text-xs font-semibold text-fuchsia-200">${def.formatBonus(level)}</span>
               </div>
               <p class="mt-1 text-xs leading-relaxed text-purple-200/75">${def.description}</p>
             </div>
-            <button
-              type="button"
-              ${canAfford ? '' : 'disabled'}
-              class="min-h-[42px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
-                isMaxed
-                  ? 'cursor-default border border-emerald-400/25 bg-emerald-950/40 text-emerald-300'
-                  : canAfford
-                    ? 'cursor-pointer bg-gradient-to-r from-amber-400 to-yellow-500 text-space-950 hover:brightness-110'
-                    : 'cursor-not-allowed border border-amber-400/15 bg-space-950/60 text-amber-200/40'
-              }"
-            >
-              ${isMaxed ? 'Maxed' : `${cost} ★`}
-            </button>
+            <button type="button" ${canAfford ? '' : 'disabled'} class="min-h-[42px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+              isMaxed ? 'cursor-default border border-emerald-400/25 bg-emerald-950/40 text-emerald-300'
+              : canAfford ? 'cursor-pointer bg-gradient-to-r from-amber-400 to-yellow-500 text-space-950 hover:brightness-110'
+              : 'cursor-not-allowed border border-amber-400/15 bg-space-950/60 text-amber-200/40'
+            }">${isMaxed ? 'Maxed' : `${cost} ★`}</button>
           `;
-
-          const actionBtn = row.querySelector('button');
-          if (actionBtn && !isMaxed) {
-            actionBtn.addEventListener('click', () => buyStarUpgrade(def.id));
-          }
-
+          const btn = row.querySelector('button');
+          if (btn && !isMaxed) btn.addEventListener('click', () => buyStarUpgrade(def.id));
           listEl.appendChild(row);
         }
       }
 
       function renderGoldenStashModal() {
-        const balanceEl = document.getElementById('modalGoldenBalance');
+        document.getElementById('modalGoldenBalance').textContent = String(state.goldenVenuses);
         const listEl = document.getElementById('goldenUpgradesList');
-        if (balanceEl) balanceEl.textContent = String(state.goldenVenuses);
-        if (!listEl) return;
-
         listEl.innerHTML = '';
-
         for (const def of GOLDEN_UPGRADE_DEFS) {
           const level = getGoldenUpgradeLevel(def.id);
           const isMaxed = level >= def.maxLevel;
           const cost = getGoldenUpgradeCost(def);
           const canAfford = !isMaxed && state.goldenVenuses >= cost;
-
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-space-850/90 p-4';
-
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class="text-sm font-bold text-amber-200 sm:text-base">${def.name}</span>
-                <span class="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
-                  Lv. ${level}/${def.maxLevel}
-                </span>
+                <span class="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">Lv. ${level}/${def.maxLevel}</span>
               </div>
               <p class="mt-1 text-xs leading-relaxed text-purple-200/75">${def.description}</p>
             </div>
-            <button
-              type="button"
-              ${canAfford ? '' : 'disabled'}
-              class="min-h-[42px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
-                isMaxed
-                  ? 'cursor-default border border-emerald-400/25 bg-emerald-950/40 text-emerald-300'
-                  : canAfford
-                    ? 'cursor-pointer bg-gradient-to-r from-amber-400 to-yellow-500 text-space-950 hover:brightness-110'
-                    : 'cursor-not-allowed border border-amber-400/15 bg-space-950/60 text-amber-200/40'
-              }"
-            >
-              ${isMaxed ? 'Maxed' : `✦ ${cost}`}
-            </button>
+            <button type="button" ${canAfford ? '' : 'disabled'} class="min-h-[42px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+              isMaxed ? 'cursor-default border border-emerald-400/25 bg-emerald-950/40 text-emerald-300'
+              : canAfford ? 'cursor-pointer bg-gradient-to-r from-amber-400 to-yellow-500 text-space-950 hover:brightness-110'
+              : 'cursor-not-allowed border border-amber-400/15 bg-space-950/60 text-amber-200/40'
+            }">${isMaxed ? 'Maxed' : `✦ ${cost}`}</button>
           `;
-
-          const actionBtn = row.querySelector('button');
-          if (actionBtn && !isMaxed) {
-            actionBtn.addEventListener('click', () => buyGoldenUpgrade(def.id));
-          }
-
+          const btn = row.querySelector('button');
+          if (btn && !isMaxed) btn.addEventListener('click', () => buyGoldenUpgrade(def.id));
           listEl.appendChild(row);
         }
       }
@@ -1849,37 +1782,88 @@
         renderBuyModeButtons();
         renderRebirthPanel();
         renderUpgradesList();
-        const ascModal = document.getElementById('ascensionModal');
-        if (ascModal && !ascModal.classList.contains('hidden')) {
-          renderAscensionModal();
-        }
+        if (document.getElementById('ascensionModal').classList.contains('is-open')) renderAscensionModal();
+        if (document.getElementById('hubModal').classList.contains('is-open')) renderHubModal();
       }
 
       // =========================================================================
-      // Modal & Event Wiring
+      // Modals, Save Import/Export & Starfield
       // =========================================================================
       function openModal(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        resetOrbTransform();
+        modal.classList.add('is-open');
       }
 
       function closeModal(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.classList.remove('is-open');
+      }
+
+      function initOrbImageFallback() {
+        const img = document.getElementById('venusOrbImg');
+        const fallback = document.getElementById('venusOrbFallback');
+        if (!img || !fallback) return;
+        img.addEventListener('error', () => {
+          if (!img.dataset.triedRoot) {
+            img.dataset.triedRoot = '1';
+            img.src = '/Venus.png';
+          } else {
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+          }
+        });
+      }
+
+      function initStarfield() {
+        const canvas = document.getElementById('starfieldCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const stars = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          stars.length = 0;
+          const count = Math.min(110, Math.floor((canvas.width * canvas.height) / 14000));
+          for (let i = 0; i < count; i += 1) {
+            stars.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              r: 0.6 + Math.random() * 1.5,
+              speed: 0.08 + Math.random() * 0.22,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function draw(now) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const s of stars) {
+            s.y -= s.speed;
+            if (s.y < -4) { s.y = canvas.height + 4; s.x = Math.random() * canvas.width; }
+            const alpha = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(now * 0.002 + s.phase));
+            ctx.fillStyle = `rgba(226, 204, 255, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          window.requestAnimationFrame(draw);
+        }
+        window.requestAnimationFrame(draw);
       }
 
       function bindEvents() {
         const orbBtn = document.getElementById('venusOrbBtn');
-        if (orbBtn) {
-          orbBtn.addEventListener('pointerdown', handleOrbPress);
-        }
+        orbBtn.addEventListener('pointerdown', handleOrbPress);
+        orbBtn.addEventListener('pointercancel', resetOrbTransform);
+        orbBtn.addEventListener('pointerleave', resetOrbTransform);
 
-        const modeButtons = document.querySelectorAll('.buy-mode-btn');
-        modeButtons.forEach((btn) => {
+        document.querySelectorAll('.buy-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextMode = btn.getAttribute('data-buy-mode');
             if (nextMode && nextMode !== buyMode) {
@@ -1890,80 +1874,82 @@
           });
         });
 
-        const rebirthBtn = document.getElementById('rebirthBtn');
-        if (rebirthBtn) {
-          rebirthBtn.addEventListener('click', performRebirth);
-        }
+        document.getElementById('hubMenuBtn').addEventListener('click', () => {
+          renderHubModal();
+          openModal('hubModal');
+        });
+        document.getElementById('closeHubBtn').addEventListener('click', () => closeModal('hubModal'));
+        document.getElementById('hubModal').addEventListener('click', (e) => { if (e.target.id === 'hubModal') closeModal('hubModal'); });
 
-        const ascMenuBtn = document.getElementById('ascensionMenuBtn');
-        if (ascMenuBtn) {
-          ascMenuBtn.addEventListener('click', () => {
-            renderAscensionModal();
-            openModal('ascensionModal');
+        document.querySelectorAll('.hub-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeHubTab = btn.getAttribute('data-hub-tab');
+            renderHubModal();
           });
-        }
+        });
 
-        const closeAscBtn = document.getElementById('closeAscensionBtn');
-        if (closeAscBtn) {
-          closeAscBtn.addEventListener('click', () => closeModal('ascensionModal'));
-        }
+        document.getElementById('saveNowBtn').addEventListener('click', () => {
+          saveState();
+          renderHubModal();
+          showToast('Saved progress manually.');
+        });
 
-        const ascModal = document.getElementById('ascensionModal');
-        if (ascModal) {
-          ascModal.addEventListener('click', (e) => {
-            if (e.target === ascModal) closeModal('ascensionModal');
-          });
-        }
+        document.getElementById('copyExportBtn').addEventListener('click', async () => {
+          const area = document.getElementById('exportSaveArea');
+          try {
+            await navigator.clipboard.writeText(area.value);
+            showToast('Save code copied to clipboard!', true);
+          } catch {
+            area.select();
+            document.execCommand('copy');
+            showToast('Save code selected for copy.', true);
+          }
+        });
 
-        const performAscBtn = document.getElementById('performAscendBtn');
-        if (performAscBtn) {
-          performAscBtn.addEventListener('click', performAscension);
-        }
+        document.getElementById('importSaveBtn').addEventListener('click', () => {
+          const rawInput = document.getElementById('importSaveArea').value.trim();
+          const statusEl = document.getElementById('importStatusText');
+          if (!rawInput) {
+            statusEl.textContent = 'Paste a save code first.';
+            return;
+          }
+          try {
+            const jsonStr = rawInput.startsWith('{')
+              ? rawInput
+              : decodeURIComponent(escape(atob(rawInput)));
+            const parsed = JSON.parse(jsonStr);
+            if (!parsed || typeof parsed !== 'object' || !('venus' in parsed)) {
+              throw new Error('Invalid save shape');
+            }
+            state = sanitizeParsedState(parsed);
+            saveState();
+            renderUI();
+            statusEl.textContent = 'Save imported successfully!';
+            showToast('Save imported!', true);
+          } catch {
+            statusEl.textContent = 'Invalid save code.';
+            showToast('Could not import save code.');
+          }
+        });
 
-        const stashBtn = document.getElementById('goldenStashBtn');
-        if (stashBtn) {
-          stashBtn.addEventListener('click', () => {
-            renderGoldenStashModal();
-            openModal('goldenStashModal');
-          });
-        }
+        document.getElementById('rebirthBtn').addEventListener('click', performRebirth);
+        document.getElementById('ascensionMenuBtn').addEventListener('click', () => { renderAscensionModal(); openModal('ascensionModal'); });
+        document.getElementById('closeAscensionBtn').addEventListener('click', () => closeModal('ascensionModal'));
+        document.getElementById('ascensionModal').addEventListener('click', (e) => { if (e.target.id === 'ascensionModal') closeModal('ascensionModal'); });
+        document.getElementById('performAscendBtn').addEventListener('click', performAscension);
 
-        const closeStashBtn = document.getElementById('closeGoldenStashBtn');
-        if (closeStashBtn) {
-          closeStashBtn.addEventListener('click', () => closeModal('goldenStashModal'));
-        }
+        document.getElementById('goldenStashBtn').addEventListener('click', () => { renderGoldenStashModal(); openModal('goldenStashModal'); });
+        document.getElementById('closeGoldenStashBtn').addEventListener('click', () => closeModal('goldenStashModal'));
+        document.getElementById('goldenStashModal').addEventListener('click', (e) => { if (e.target.id === 'goldenStashModal') closeModal('goldenStashModal'); });
 
-        const stashModal = document.getElementById('goldenStashModal');
-        if (stashModal) {
-          stashModal.addEventListener('click', (e) => {
-            if (e.target === stashModal) closeModal('goldenStashModal');
-          });
-        }
-
-        const hardResetBtn = document.getElementById('hardResetBtn');
-        if (hardResetBtn) {
-          hardResetBtn.addEventListener('click', () => openModal('hardResetModal'));
-        }
-
-        const cancelResetBtn = document.getElementById('cancelHardResetBtn');
-        if (cancelResetBtn) {
-          cancelResetBtn.addEventListener('click', () => closeModal('hardResetModal'));
-        }
-
-        const confirmResetBtn = document.getElementById('confirmHardResetBtn');
-        if (confirmResetBtn) {
-          confirmResetBtn.addEventListener('click', executeHardReset);
-        }
-
-        const resetModal = document.getElementById('hardResetModal');
-        if (resetModal) {
-          resetModal.addEventListener('click', (e) => {
-            if (e.target === resetModal) closeModal('hardResetModal');
-          });
-        }
+        document.getElementById('hardResetBtn').addEventListener('click', () => openModal('hardResetModal'));
+        document.getElementById('cancelHardResetBtn').addEventListener('click', () => closeModal('hardResetModal'));
+        document.getElementById('confirmHardResetBtn').addEventListener('click', executeHardReset);
+        document.getElementById('hardResetModal').addEventListener('click', (e) => { if (e.target.id === 'hardResetModal') closeModal('hardResetModal'); });
 
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            closeModal('hubModal');
             closeModal('goldenStashModal');
             closeModal('ascensionModal');
             closeModal('hardResetModal');
@@ -1971,22 +1957,22 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) {
-            saveState();
-          }
+          resetOrbTransform();
+          if (document.hidden) saveState();
         });
-
-        window.addEventListener('beforeunload', () => {
-          saveState();
-        });
+        window.addEventListener('blur', resetOrbTransform);
+        window.addEventListener('beforeunload', () => saveState());
       }
 
       // =========================================================================
-      // Main Game Loop (Passive CPS + Milestones + Periodic Save)
+      // Main Game Loop
       // =========================================================================
       function startLoops() {
         let lastTime = performance.now();
         let saveAccumulator = 0;
+        let playTimeAccumulator = 0;
+        let milestoneAccumulator = 0;
+        let lastAscensionSignature = '';
 
         function tick(now) {
           const dtSeconds = Math.min(1, Math.max(0, (now - lastTime) / 1000));
@@ -1997,15 +1983,35 @@
             const passiveGain = cps * dtSeconds;
             state.venus += passiveGain;
             state.totalVenusEarned += passiveGain;
+            pendingStatsRender = true;
+            pendingAffordabilityRender = true;
+          }
+
+          milestoneAccumulator += dtSeconds;
+          if (milestoneAccumulator >= 0.5) {
+            milestoneAccumulator = 0;
             checkMilestones();
           }
 
-          renderStatsOnly();
-          renderUpgradeAffordability();
+          playTimeAccumulator += dtSeconds;
+          if (playTimeAccumulator >= 1) {
+            state.stats.playTimeSeconds += Math.floor(playTimeAccumulator);
+            playTimeAccumulator %= 1;
+            syncPeaksAndAchievements();
+            pendingStatsRender = true;
+          }
 
-          const ascModal = document.getElementById('ascensionModal');
-          if (ascModal && !ascModal.classList.contains('hidden')) {
-            renderAscensionModal();
+          if (pendingStatsRender) renderStatsOnly();
+          if (pendingAffordabilityRender) renderUpgradeAffordability();
+
+          if (document.getElementById('ascensionModal').classList.contains('is-open')) {
+            const sig = `${state.starPoints}|${Math.floor(state.venus / 1000000)}|${state.ascensions}|${getPendingStarPoints()}`;
+            if (sig !== lastAscensionSignature) {
+              lastAscensionSignature = sig;
+              renderAscensionModal();
+            }
+          } else {
+            lastAscensionSignature = '';
           }
 
           saveAccumulator += dtSeconds;
@@ -2014,18 +2020,20 @@
             saveState();
           }
 
-          requestAnimationFrame(tick);
+          window.requestAnimationFrame(tick);
         }
-
-        requestAnimationFrame(tick);
+        window.requestAnimationFrame(tick);
       }
 
       // =========================================================================
       // Initialization
       // =========================================================================
       window.addEventListener('DOMContentLoaded', () => {
+        initOrbImageFallback();
+        initStarfield();
         state = loadState();
         applyOfflineCosmicEcho();
+        syncPeaksAndAchievements();
         bindEvents();
         renderUI();
         scheduleNextGoldenVenus();
