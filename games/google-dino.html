@@ -1,46 +1,19 @@
+<html>
 
+<head>
+<title>Google Classroom</title>
+<meta name="description" content="Dino Chrome">
+<meta property="og:title" content="Play Chrome Dino">
+<meta property="og:type" content="article">
+<meta property="og:url" content="http://www.thecodepost.org">
+<meta property="og:image" content="http://img.thecodepost.org/2015/01/trex.png">
+<meta property="og:site_name" content="The Code Post">
+<meta property="og:description" content="Google Chrome Dino for all devices. Adapted by Elizalde Alexios">
+ <link rel="icon" href="https://ssl.gstatic.com/classroom/ic_product_classroom_32.png">
 
-<!-- Ultimate Game Stash file--> 
-<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+<script src="https://apis.google.com/js/platform.js" async defer></script>
 
-
-
-<html lang="en"><head><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
-
-
-  <meta charset="UTF-8">
-  <title>Dinosaur Game Chrome</title>
-  
-
-<style type="text/css">#button {
-  display:none;
-}
-.imgb_vis {
-  animation: imgb-animation 7s linear;
-}
-@keyframes imgb-animation {
-  10% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(100px);
-  }
-  90% {
-    transform: translateX(100px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}</style></head>
-<body id="t">
-
-
-
-
-<title>T-Rex Game</title>
-
-
-	
+	<!--script type="text/javascript" src="a.js"></script-->
 	<script type="text/javascript">
 	function hideClass(name) {
        var myClasses = document.querySelectorAll(name),
@@ -51,7 +24,7 @@
         myClasses[i].style.display = 'none';
       }
 	}
-    // Copyright (c) 2014 The Chromium Authors. All rights reserved.
+    // Copyright (c) 2023 The Chromium Authors. All rights reserved. Adaptation done by Elizalde Alexios
     // Use of this source code is governed by a BSD-style license that can be
     // found in the LICENSE file.
     (function() {
@@ -1959,7 +1932,9 @@
 	</script>
 
 
-	<style> 
+	<style>/* Copyright 2014 The Chromium Authors. All rights reserved.
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file. */
 
 a {
   color: #585858;
@@ -2222,14 +2197,16 @@ input[type=checkbox] {
   }
 }
 </style>
-  <style> 
+  <style>/* Copyright 2013 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
 
- 
+/* Don't use the main frame div when the error is in a subframe. */
 html[subframe] #main-frame-error {
   display: none;
 }
 
- 
+/* Don't use the subframe error div when the error is in a main frame. */
 html:not([subframe]) #sub-frame-error {
   display: none;
 }
@@ -2262,7 +2239,10 @@ a {
 }
 
 .icon-generic {
-   
+  /**
+   * Can't access chrome://theme/IDR_ERROR_NETWORK_GENERIC from an untrusted
+   * renderer process, so embed the resource manually.
+   */
   content: -webkit-image-set(
       url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAyCAAAAADkGq1yAAAAAnRSTlMA/1uRIrUAAABLSURBVHhe7dOxDQAgCERRdrza/ScwscNYSKIhWAror9+VR7BjKZbkrSpKeA45K8PQuoYqcUNKbmUzpNkD8kvM/ErlkVFk8necCyU7IotT35DVJRIAAAAASUVORK5CYII=') 1x,
       url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFIAAABkCAAAAAAwZDj3AAAAAnRSTlMA/1uRIrUAAABiSURBVHhe7cy7CYAwFABAd8z+HyewskkTW+EFA3kgSu4GuK2ktI71SqWyjeyxirlS2aeMQczfKcuNUjny/1KpPCbKjA+WSqVSqVQqawmy5TlZKpVPQciVSuUEpVKZtVypVF5DHE3/NzR+1AAAAABJRU5ErkJggg==') 2x);
@@ -2308,7 +2288,7 @@ a {
 
 #sub-frame-error-details {
   color: #8F8F8F;
- 
+/* Not done on mobile for performance reasons. */
   text-shadow: 0 1px 0 rgba(255,255,255,0.3);
 }
 
@@ -2317,7 +2297,7 @@ a {
 }
 
 #search-container {
-   
+  /* Prevents a space between controls. */
   display: flex;
   margin-top: 20px;
 }
@@ -2378,14 +2358,14 @@ a {
   margin-top: 15px;
 }
 
- 
+/* Increase line height at higher resolutions. */
 @media (min-width: 641px) and (min-height: 641px) {
   #help-box-inner {
     line-height: 18px;
   }
 }
 
- 
+/* Decrease padding at low sizes. */
 @media (max-width: 640px), (max-height: 640px) {
   body {
     margin: 15px;
@@ -2410,7 +2390,7 @@ a {
   }
 }
 
- 
+/* Don't allow overflow when in a subframe. */
 html[subframe] body {
   overflow: hidden;
 }
@@ -2437,20 +2417,20 @@ html[subframe] body {
   visibility: hidden;
 }
 
- 
+/* Show details only when hovering. */
 #sub-frame-error:hover #sub-frame-error-details {
   visibility: visible;
 }
 
- 
- 
+/* If the iframe is too small, always hide the error code. */
+/* TODO(mmenke): See if overflow: no-display works better, once supported. */
 @media (max-width: 200px), (max-height: 95px) {
   #sub-frame-error-details {
     display: none;
   }
 }
 
- 
+/* details-button is special; it's a <button> element that looks like a link. */
 #details-button {
   background-color: inherit;
   background-image: none;
@@ -2461,7 +2441,7 @@ html[subframe] body {
   text-decoration: underline;
 }
 
- 
+/* Styles for platform dependent separation of controls and details button. */
 .suggested-left > #control-buttons,
 .suggested-right > #details-button  {
   float: left;
@@ -2483,7 +2463,7 @@ html[subframe] body {
   width: 100%;
 }
 
- 
+/* Offline page */
 .offline .interstitial-wrapper {
   color: #2b2b2b;
   font-size: 1em;
@@ -2552,14 +2532,30 @@ html[subframe] body {
   }
 }
 </style>
+</head>
 
+<body id="t">
+<script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId      : '576553495813787',
+      xfbml      : true,
+      version    : 'v2.2'
+    });
+  };
 
-
-
+  (function(d, s, id){
+     var js, fjs = d.getElementsByTagName(s)[0];
+     if (d.getElementById(id)) {return;}
+     js = d.createElement(s); js.id = id;
+     js.src = "//connect.facebook.net/en_US/sdk.js";
+     fjs.parentNode.insertBefore(js, fjs);
+   }(document, 'script', 'facebook-jssdk'));
+</script>
 <div id="main-frame-error" class="interstitial-wrapper" jstcache="0">
-    <div class="onlyforchrome" style="font-size: 30px;text-align: center;font-family: Helvetica;">Running T-Rex</div>
-    <div class="onlyforchrome" style="margin-top:5px;text-align:center;color:#8a8a8a;margin-bottom:80px; font-size:.8em;line-height:1.2em;font-family: Georgia;"><strong>T-Rex Dino game</strong><br> Click on the game screen, then press "Space" to jump your Dino and start the game.</div>
-
+    <div class="onlyforchrome" style="font-size: 30px;text-align: center;font-family: Helvetica;">Press space to start</div>
+    <div class="onlyforchrome" style="margin-top:5px;text-align:center;color:#8a8a8a;margin-bottom:80px; font-size:.8em;line-height:1.2em;font-family: Georgia;"><a href="http://www.thecodepost.org/internet/play-hidden-t-rex-game-offline-chrome/" target="_blank"></div>
+	<div id="main-frame-notchrome" style="display:none; margin-top:50px;">Sorry, this game only runs on the Google Chrome! You can download it free <a href="https://www.google.com/chrome">here</a></div>
     <div id="offline-resources" jstcache="0">
     <div id="offline-resources-1x" jstcache="0">
       <img id="1x-obstacle-large" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAAAyCAMAAACJUtIoAAAACVBMVEX////39/dTU1OabbyfAAAAAXRSTlMAQObYZgAAAXhJREFUeF7t2NGqAjEMANGM///RlwvaYQndULuFPJgHUYaEI6IPhgNAOA8HZ+3U6384F5y1U6YzAZTWG+dZamnFEstBFtCKJZSHWMADLJ18z+JqpQeLdKoDC8siC5iFCQs4znIxB5B1t6F3lQWkL4N0JsF+u6GXJdbI+FKW+yWr3lhgCZ2VSag3Nlk/FnRkIRbasLCO0oulikMsvmGpeiGLZ1jOMgtIP5bODivYYUXEIVbwFCt4khVssRgsgidZwQaLd2A8m7MYLGTl4KeQQs2y4kMAMGGlmQViDIb5O6xZnnLD485dIBzqDSE1yyFdL4Iqu4XJqUUWl/NVAFSZq1P6a5aqbAUM2epQbBioWflUBABiUyhYyZoCBev8XyMAObDNOhOAfiyxmHU0YNlldGAphGjFCjA3YkUn1o/1Y3EkZFZ5isCC6NUgwDBn1RuXH96doNfAhDXfsIyJ2AnolcCVhay0kcYbW0HvCO8OwIcJ3GzkORpkFuUP/1Ec8FW1qJkAAAAASUVORK5CYII=" jstcache="0">
@@ -2592,12 +2588,32 @@ html[subframe] body {
     } else {
       document.getElementById("main-frame-notchrome").style.display="";
 	}
-  </script><div class="runner-container"><canvas class="runner-canvas" width="600" height="150"></canvas></div>
+  </script>
 
-
+  <div class="onlyforchrome">
+    <div id="socialbutts" class="addthis_toolbox addthis_default_style" style="text-align:center; padding-top:65px;">
+      <table border="0" style="margin:0 auto;"><tr>
+			<td><div
+				class="fb-like"
+				data-share="false"
+				data-width="150"
+				data-show-faces="false">
+			</div></td>
+			<td style="padding-left:15px;"><div class="g-plusone" data-size="medium" data-href="http://apps.thecodepost.org/trex/trex.html"></div></td>
+<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script></td>
+	  </tr></table>
+    </div>
+  </div>
 
     <script type="text/javascript">
     if (navigator.userAgent.toLowerCase().indexOf('chrome') <= -1) {
 	  hideClass(".onlyforchrome");
 	}
   </script>
+	  
+
+
+
+</body>
+
+</html>
