@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Venus Profile</title>
+  <link rel="icon" href="/Venus.png" />
   <style>
     :root {
       --bg: #0b0a12;
@@ -417,16 +418,17 @@
 <body>
   <header class="container">
     <nav class="nav">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <span class="brand-badge">V</span>
         <span>Venus</span>
       </a>
 
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="videoshomepage.html">Videos</a>
-        <a href="community.html">Socials</a>
-        <a class="active" href="profile.html">Profile</a>
+        <a href="/">Home</a>
+        <a href="/videos/">Videos</a>
+        <a href="/socials/">Socials</a>
+        <a href="/games/">Games</a>
+        <a class="active" href="/profile/">Profile</a>
         <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
       </div>
 
@@ -582,7 +584,7 @@
         : "Not updated yet";
 
       authSlot.innerHTML = `
-        <a class="user-pill" href="profile.html" title="${safeName}">@${safeName}</a>
+        <a class="user-pill" href="/profile/" title="${safeName}">@${safeName}</a>
         <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
       `;
 
@@ -606,13 +608,13 @@
               </div>
             </div>
           </div>
-          <a href="videoshomepage.html" class="btn-ghost">Back to Videos</a>
+          <a href="/videos/" class="btn-ghost">Back to Videos</a>
         </section>
 
         <section class="profile-grid">
           <article class="card">
             <h2>Edit Profile</h2>
-            <p>Choose the username displayed across Venus Spaces, Videos, and upcoming Games.</p>
+            <p>Choose the username displayed across Venus Spaces, Videos, and Games.</p>
 
             <form id="profileForm" style="display: flex; flex-direction: column; gap: 12px;">
               <div class="field">
@@ -658,8 +660,8 @@
             </div>
 
             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 6px;">
-              <a href="videoshomepage.html" class="btn-ghost">Browse Videos</a>
-              <a href="index.html" class="btn-ghost">Venus Home</a>
+              <a href="/videos/" class="btn-ghost">Browse Videos</a>
+              <a href="/" class="btn-ghost">Venus Home</a>
             </div>
           </article>
         </section>
@@ -729,7 +731,7 @@
             email,
             password,
             options: {
-              emailRedirectTo: "https://venus-spaces.online/profile.html"
+              emailRedirectTo: "https://venus-spaces.online/profile/"
             }
           });
           if (error) throw error;
