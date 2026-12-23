@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Venus Videos</title>
+  <link rel="icon" href="/Venus.png" />
   <style>
     :root {
       --bg: #0b0a12;
@@ -373,10 +374,10 @@
 
       <div class="nav-links">
         <a href="/">Home</a>
-        <a class="active" href="/videos">Videos</a>
-        <a href="/community.html">Socials</a>
+        <a class="active" href="/videos/">Videos</a>
+        <a href="/socials/">Socials</a>
         <a href="/games/">Games</a>
-        <a href="/profile.html">Profile</a>
+        <a href="/profile/">Profile</a>
         <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
       </div>
 
@@ -564,7 +565,7 @@
       const safeLabel = escapeHtml(label);
 
       authSlot.innerHTML = `
-        <a class="user-pill" href="/profile.html" title="Open profile">@${safeLabel}</a>
+        <a class="user-pill" href="/profile/" title="Open profile">@${safeLabel}</a>
         <button type="button" class="btn-ghost" id="setUsernameBtn">Set Username</button>
         <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
       `;
@@ -610,7 +611,7 @@
             email,
             password,
             options: {
-              emailRedirectTo: "https://venus-spaces.online/videos"
+              emailRedirectTo: "https://venus-spaces.online/videos/"
             }
           });
           if (error) throw error;
