@@ -1,1 +1,30 @@
+/* App-only layout: turns the top bar into a sidebar */
+@media (min-width: 700px) {
+  body:has(> header > .nav) { padding-left: 220px; }
+  body > header.container:has(> .nav) {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
+    width: 220px; margin: 0; padding: 0;
+  }
+  header > .nav {
+    height: 100%; flex-direction: column; flex-wrap: nowrap;
+    align-items: stretch; justify-content: flex-start; gap: 18px;
+    padding: 20px 14px; border-radius: 0; overflow-y: auto;
+    border-width: 0 1px 0 0;
+  }
+  header .nav-links { flex-direction: column; align-items: stretch; gap: 6px; }
+  header .nav-links a, header .nav-links .btn-ghost { text-align: left; padding: 10px 12px; }
+  header .auth-slot { margin-top: auto; flex-direction: column; align-items: stretch; }
+  header .user-pill { max-width: 100%; justify-content: center; }
+  body:has(> header > .nav) > .container:not(header),
+  body:has(> header > .nav) > main { width: min(1040px, calc(100% - 48px)); }
+}
 
+/* Settings popup, matching the site's sign-in box */
+#themeBtn { display: none; }
+#vsSettings { margin: auto; width: min(410px, 92vw); padding: 0; border: 1px solid var(--border); border-radius: 18px; background: #141122; color: #f4f1ff; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+#vsSettings::backdrop { background: rgba(6,5,12,.72); backdrop-filter: blur(4px); }
+#vsSettings .vs-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+#vsSettings .vs-body { display: grid; gap: 16px; padding: 18px 20px 22px; }
+#vsSettings label { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; font-weight: 600; }
+#vsSettings button, #vsSettings select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: #1c1830; color: #f4f1ff; cursor: pointer; }
+body.vs-nogrid { background-image: none !important; }
