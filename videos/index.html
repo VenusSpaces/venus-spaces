@@ -394,30 +394,20 @@
       </p>
     </section>
 
+    <form id="videoForm" class="card" style="margin-bottom:28px">
+      <h3>Share a video</h3>
+      <div class="field"><label for="videoTitle">Title</label><input id="videoTitle" type="text" required maxlength="100"></div>
+      <div class="field"><label for="videoUrl">YouTube link</label><input id="videoUrl" type="url" required placeholder="https://youtu.be/..."></div>
+      <button type="submit" class="btn-grad">Submit for approval</button>
+      <div class="status" id="videoStatus" aria-live="polite"></div>
+    </form>
+
     <div class="section-head">
-      <h2>Video Lineup</h2>
-      <span>More uploads rolling out in stages</span>
+      <h2>Videos</h2>
+      <span>New videos appear once approved</span>
     </div>
 
-    <section class="grid">
-      <article class="card">
-        <span class="tag">Featured</span>
-        <h3>Channel Uploads</h3>
-        <p>Long-form builds, project walkthroughs, and updates from Venus Spaces.</p>
-      </article>
-
-      <article class="card">
-        <span class="tag">Community</span>
-        <h3>Member Clips</h3>
-        <p>Highlights and clips shared by verified Venus community members.</p>
-      </article>
-
-      <article class="card">
-        <span class="tag">Coming Soon</span>
-        <h3>Venus Games</h3>
-        <p>Browser mini-games and scoreboards linked directly to your Venus profile.</p>
-      </article>
-    </section>
+    <section class="grid" id="videoList"></section>
   </main>
 
   <dialog class="auth-dialog" id="authDialog">
@@ -665,6 +655,74 @@
       }
     });
 
+
+    // Videos (YouTube links)
+    const videoForm = document.getElementById("videoForm");
+    const videoStatus = document.getElementById("videoStatus");
+    const videoList = document.getElementById("videoList");
+
+    function youtubeId(link) {
+      try {
+        const u = new URL(link);
+        const host = u.hostname.replace(/^(www\.|m\.)/, "");
+        let id = "";
+        if (host === "youtu.be") id = u.pathname.slice(1);
+        else if (host === "youtube.com") {
+          id = u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/) || [])[1] || "";
+        }
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+      } catch { return ""; }
+    }
+
+    async function loadVideos() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("videos")
+        .select("youtube_id, title, approved")
+        .order("created_at", { ascending: false })
+        .limit(24);
+      videoList.textContent = error ? "Couldn't load videos." : (data.length ? "" : "No videos yet.");
+      for (const v of data || []) {
+        const card = document.createElement("article");
+        card.className = "card";
+        const frame = document.createElement("iframe");
+        frame.src = "https://www.youtube-nocookie.com/embed/" + v.youtube_id;
+        frame.title = v.title;
+        frame.loading = "lazy";
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.style.cssText = "width:100%;aspect-ratio:16/9;border:0;border-radius:10px";
+        const title = document.createElement("h3");
+        title.textContent = v.title;
+        card.append(frame, title);
+        if (!v.approved) {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "Waiting for approval";
+          card.append(tag);
+        }
+        videoList.append(card);
+      }
+    }
+
+    videoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      videoStatus.classList.remove("error");
+      if (!currentUser) return openAuthModal("signin");
+      const id = youtubeId(document.getElementById("videoUrl").value.trim());
+      const title = document.getElementById("videoTitle").value.trim();
+      let problem = "";
+      if (!id) problem = "That doesn't look like a YouTube video link.";
+      else if (!title) problem = "Add a title.";
+      else {
+        const { error } = await supabase.from("videos").insert({ youtube_id: id, title });
+        if (error) problem = error.code === "23505" ? "That video has already been submitted." : error.message;
+      }
+      videoStatus.textContent = problem || "Sent! It will appear for everyone once approved.";
+      videoStatus.classList.toggle("error", !!problem);
+      if (!problem) { videoForm.reset(); loadVideos(); }
+    });
+
     renderLoggedOut();
 
     if (supabase) {
@@ -679,6 +737,9 @@
         }
       });
     }
+
+    // Load after sign-in is restored, and again when it changes
+    if (supabase) supabase.auth.onAuthStateChange(() => setTimeout(loadVideos, 0));
   </script>
 </body>
 </html>
