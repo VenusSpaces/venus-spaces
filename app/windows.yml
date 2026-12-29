@@ -1,0 +1,22 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g pake-cli@3.23.0
+      - name: Build
+        shell: bash
+        run: pake https://venus-spaces.online --name Venus --title Venus --icon ./Venus.png --width 1200 --height 780 --inject "./app/venus-app.css,./app/venus-app.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Venus-Windows
+          path: "*.msi"
+          if-no-files-found: error
