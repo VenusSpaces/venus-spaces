@@ -574,6 +574,63 @@
           <a href="/profile/" class="btn-ghost">My Profile</a>
         </section>`;
       showBadges(person.id, box.querySelector(".badge-slot"));
+      showDetails(person.id, box);
+    }
+
+    async function showDetails(userId, box) {
+      const slot = box.querySelector(".badge-slot");
+      const { data: joined } = await supabase.rpc("joined_date", { uid: userId });
+      if (joined) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "Joined " + new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        slot.after(" ", tag);
+      }
+
+      const addCard = (heading) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.style.marginTop = "20px";
+        const h = document.createElement("h2");
+        h.textContent = heading;
+        card.append(h);
+        box.append(card);
+        return card;
+      };
+      const line = (card, text) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        card.append(p);
+      };
+
+      const clicker = addCard("Venus Clicker");
+      const { data: score, error } = await supabase.from("venus_clicker_leaderboard")
+        .select("star_points, rebirths, ascensions, achievements_count").eq("user_id", userId).maybeSingle();
+      if (error) line(clicker, "Couldn't load stats.");
+      else if (!score) line(clicker, "Not on the leaderboard yet.");
+      else {
+        const { count, error: rankError } = await supabase.from("venus_clicker_leaderboard")
+          .select("user_id", { count: "exact", head: true }).gt("star_points", score.star_points);
+        if (!rankError) line(clicker, `Rank #${count + 1} on the leaderboard (by stars)`);
+        line(clicker, `Stars: ${score.star_points} • Rebirths: ${score.rebirths} • Ascensions: ${score.ascensions} • Achievements: ${score.achievements_count}`);
+      }
+
+      const videos = addCard("Videos");
+      const { data: list, error: videoError } = await supabase.from("videos")
+        .select("youtube_id, title").eq("user_id", userId).eq("approved", true).order("created_at", { ascending: false });
+      if (videoError) return line(videos, "Couldn't load videos.");
+      if (!list.length) return line(videos, "No videos yet.");
+      for (const v of list) {
+        const p = document.createElement("p");
+        const a = document.createElement("a");
+        a.href = "https://youtu.be/" + v.youtube_id;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "▶ " + v.title;
+        a.style.color = "var(--accent-1)";
+        p.append(a);
+        videos.append(p);
+      }
     }
 
     async function fetchProfile(userId) {
