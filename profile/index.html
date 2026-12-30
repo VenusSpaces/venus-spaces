@@ -436,6 +436,14 @@
     </nav>
   </header>
 
+  <div class="container">
+    <form action="/profile/" method="get" style="display:flex;gap:10px;margin-bottom:20px">
+      <input name="u" type="search" required placeholder="Look up a username..." aria-label="Username" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit">
+      <button type="submit" class="btn-grad">Find</button>
+    </form>
+    <div id="publicProfile"></div>
+  </div>
+
   <main class="container" id="profileMain">
     <div class="signed-out-box" id="loadingBox">
       <h2>Loading profile...</h2>
@@ -532,6 +540,42 @@
         .replaceAll('"', "&quot;");
     }
 
+    async function showBadges(userId, slot) {
+      if (!supabase || !slot) return;
+      const { data } = await supabase.from("badges").select("badge").eq("user_id", userId);
+      for (const row of data || []) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = row.badge;
+        slot.append(tag, " ");
+      }
+    }
+
+    async function showPublicProfile(name) {
+      const box = document.getElementById("publicProfile");
+      document.getElementById("profileMain").hidden = true;
+      const say = (text) => { box.innerHTML = '<div class="signed-out-box"></div>'; box.firstChild.textContent = text; };
+      if (!supabase) return say("Couldn't connect.");
+      say("Looking...");
+      const exact = name.replace(/[\\%_]/g, "\\$&");
+      const { data, error } = await supabase.from("profiles").select("id, username").ilike("username", exact).limit(1);
+      if (error) return say("Couldn't load that profile.");
+      if (!data.length) return say("No one here has that username.");
+      const person = data[0];
+      box.innerHTML = `
+        <section class="profile-banner">
+          <div class="profile-identity">
+            <div class="avatar-circle">${escapeHtml(person.username.charAt(0).toUpperCase())}</div>
+            <div class="profile-meta">
+              <h1>@${escapeHtml(person.username)}</h1>
+              <div class="badge-row"><span class="tag">Venus Member</span><span class="badge-slot"></span></div>
+            </div>
+          </div>
+          <a href="/profile/" class="btn-ghost">My Profile</a>
+        </section>`;
+      showBadges(person.id, box.querySelector(".badge-slot"));
+    }
+
     async function fetchProfile(userId) {
       if (!supabase || !userId) return null;
       const { data, error } = await supabase
@@ -604,6 +648,7 @@
               <p>${safeEmail}</p>
               <div class="badge-row">
                 <span class="tag">Venus Member</span>
+                <span class="badge-slot"></span>
                 <span class="tag">Joined ${escapeHtml(joinedDate)}</span>
               </div>
             </div>
@@ -666,6 +711,8 @@
           </article>
         </section>
       `;
+
+      showBadges(user.id, profileMain.querySelector(".badge-slot"));
 
       const profileForm = document.getElementById("profileForm");
       const usernameInput = document.getElementById("usernameInput");
@@ -770,6 +817,9 @@
     } else {
       renderSignedOutView();
     }
+  
+    const lookup = (new URLSearchParams(location.search).get("u") || "").trim().replace(/^@/, "");
+    if (lookup) showPublicProfile(lookup);
   </script>
 </body>
 </html>
