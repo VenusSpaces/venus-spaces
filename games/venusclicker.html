@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Venus Clicker — v1.6</title>
+  <title>Venus Clicker — v1.7</title>
   <link rel="icon" type="image/png" href="../Venus.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -158,6 +158,11 @@
     .skin-solar_gold img { filter: sepia(0.85) saturate(2.1) brightness(1.08); }
     .skin-void_static { box-shadow: 0 0 64px rgba(232, 121, 249, 0.6), 0 0 120px rgba(15, 23, 42, 0.9); }
     .skin-void_static img { filter: contrast(1.85) brightness(0.82) hue-rotate(270deg); }
+    .skin-midnight_2027 { background: #0b1440; box-shadow: 0 0 0 3px #facc15, 0 0 70px rgba(250, 204, 21, 0.55), 0 0 130px rgba(30, 58, 138, 0.8); }
+    .skin-midnight_2027 img { filter: hue-rotate(-40deg) brightness(0.65) saturate(1.7); }
+    button * { pointer-events: none; }
+    #comboMeter { min-height: 20px; margin-top: -18px; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #fde68a; }
+    .nye-spark { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 40; transition: transform .5s ease-out, opacity .5s ease-out; }
     .skin-jarona {
       box-shadow: 0 0 72px rgba(251, 113, 133, 0.72), 0 0 128px rgba(250, 204, 21, 0.42);
       animation: jaronaJitter 140ms steps(2, end) infinite;
@@ -280,7 +285,7 @@
           Venus Clicker
         </h1>
         <span class="rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-2.5 py-0.5 text-xs font-bold text-fuchsia-200">
-          v1.6
+          v1.7
         </span>
       </div>
 
@@ -406,6 +411,7 @@
               </button>
             </div>
           </div>
+          <div id="comboMeter" aria-live="off"></div>
 
           <!-- Free Starter Auto-Clicker Bar (3 CPS -> 20 CPS) -->
           <div class="mb-4 flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/25 bg-cyan-950/20 px-4 py-3 text-left">
@@ -462,7 +468,7 @@
           </div>
 
           <p id="saveStatusText" class="mt-3.5 text-xs font-medium text-purple-300/65">
-            Auto-saved locally • Build v1.6 • Played 0s
+            Auto-saved locally • Build v1.7 • Played 0s
           </p>
         </div>
       </section>
@@ -585,7 +591,7 @@
         <div>
           <div class="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3 py-0.5 text-xs font-semibold text-fuchsia-200">
             <span>🏆</span>
-            <span>v1.6 Command Hub</span>
+            <span>v1.7 Command Hub</span>
           </div>
           <h2 id="hubModalTitle" class="mt-2 text-xl font-extrabold text-white">Achievements, Stats &amp; Saves</h2>
         </div>
@@ -755,7 +761,7 @@
     let activeLbSort = 'star_points';
     let lastLbSubmitAt = 0;
 
-    const GAME_VERSION = '1.6';
+    const GAME_VERSION = '1.7';
     const STORAGE_KEY = 'venus_clicker_save_v1';
     const BASE_REBIRTH_APEX_REQ = 5;
     const BASE_REBIRTH_SUPERNOVA_REQ = 10;
@@ -766,7 +772,7 @@
     const AUTO_CLICKER_MAX_CPS = 20;
     const MAX_RIPPLE_NODES = 18;
     const MAX_FLOATING_NODES = 24;
-    const PARTICLE_COOLDOWN_MS = 40;
+    const PARTICLE_COOLDOWN_MS = 120;
 
     const MILESTONE_THRESHOLDS = [10000, 100000, 500000, 1000000, 10000000, 1000000000, 100000000000, 1000000000000];
 
@@ -775,6 +781,7 @@
       { id: 'neon_orbit', name: 'Neon Orbit', desc: 'Cyan-shifted telemetry ring.', bonusLabel: '+5% Output', outputBonus: 0.05, clickBonus: 0, unlockType: 'golden', cost: 2, secret: false },
       { id: 'solar_gold', name: 'Solar Gold', desc: 'Refined corona plating.', bonusLabel: '+5% Output, +10% Click', outputBonus: 0.05, clickBonus: 0.1, unlockType: 'golden', cost: 5, secret: false },
       { id: 'void_static', name: 'Void Static', desc: 'High-contrast deep-space signal.', bonusLabel: '+12% Output', outputBonus: 0.12, clickBonus: 0, unlockType: 'stars', cost: 5, secret: false },
+      { id: 'midnight_2027', name: 'Midnight 2027', desc: 'New Year limited skin. 31 Dec to 7 Jan.', bonusLabel: '+5% Click', outputBonus: 0, clickBonus: 0.05, unlockType: 'event', cost: 0, secret: false },
       { id: 'jarona', name: 'Jarona', desc: 'Ten feet twenty, the Flower Man', bonusLabel: '+10% Output, +15% Click', outputBonus: 0.1, clickBonus: 0.15, unlockType: 'secret', cost: 0, secret: true },
     ];
 
@@ -1114,7 +1121,8 @@
       const upgBtn = document.getElementById('autoClickerUpgradeBtn');
       if (badge) badge.textContent = `${state.autoClicker.cps} / ${AUTO_CLICKER_MAX_CPS} CPS`;
       if (toggleBtn) {
-        toggleBtn.textContent = state.autoClicker.enabled ? 'ON' : 'OFF';
+        const label = state.autoClicker.enabled ? 'ON' : 'OFF';
+        if (toggleBtn.textContent !== label) toggleBtn.textContent = label;
         toggleBtn.className = state.autoClicker.enabled
           ? 'rounded-xl border border-cyan-400/35 bg-cyan-500/20 px-3 py-1.5 text-xs font-extrabold text-cyan-100 transition hover:bg-cyan-500/30'
           : 'rounded-xl border border-purple-400/20 bg-space-900 px-3 py-1.5 text-xs font-extrabold text-purple-300/70 transition hover:text-white';
@@ -1126,7 +1134,8 @@
         } else {
           const cost = getAutoClickerUpgradeCost();
           upgBtn.disabled = Math.floor(state.venus) < cost;
-          upgBtn.textContent = `+1 CPS (✦ ${formatNumber(cost)})`;
+          const upgLabel = `+1 CPS (✦ ${formatNumber(cost)})`;
+          if (upgBtn.textContent !== upgLabel) upgBtn.textContent = upgLabel;
         }
       }
     }
@@ -1656,11 +1665,46 @@
       if (orbBtn) orbBtn.style.transform = '';
     }
 
+    let comboCount = 0;
+    let comboTimer = 0;
+    function getComboMultiplier() { return comboCount >= 150 ? 3 : comboCount >= 75 ? 2 : comboCount >= 25 ? 1.5 : 1; }
+    function renderCombo() {
+      const el = document.getElementById('comboMeter');
+      const text = comboCount < 5 ? '' : `Combo ${comboCount} • x${getComboMultiplier()} clicks`;
+      if (el && el.textContent !== text) el.textContent = text;
+    }
+    function bumpCombo() {
+      comboCount += 1;
+      window.clearTimeout(comboTimer);
+      comboTimer = window.setTimeout(() => { comboCount = 0; renderCombo(); }, 1000);
+      renderCombo();
+    }
+
+    function spawnFireworks(x, y) {
+      for (let k = 0; k < 8; k += 1) {
+        const dot = document.createElement('span');
+        dot.className = 'nye-spark';
+        dot.style.cssText = `left:${x}px;top:${y}px;background:${['#facc15', '#fff', '#60a5fa'][k % 3]}`;
+        document.body.appendChild(dot);
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          dot.style.transform = `translate(${Math.cos(k * Math.PI / 4) * 55}px, ${Math.sin(k * Math.PI / 4) * 55}px)`;
+          dot.style.opacity = '0';
+        }));
+        window.setTimeout(() => dot.remove(), 650);
+      }
+    }
+
+    function checkNewYearSkin() {
+      const now = new Date();
+      if (now >= new Date(2026, 11, 31) && now < new Date(2027, 0, 8)) unlockSkin('midnight_2027');
+    }
+
     function handleOrbPress(event) {
       if (typeof event.button === 'number' && event.button > 0) return;
       const now = performance.now();
       const orbBtn = document.getElementById('venusOrbBtn');
-      const gain = getClickPower();
+      bumpCombo();
+      const gain = Math.floor(getClickPower() * getComboMultiplier());
       state.venus += gain;
       state.totalVenusEarned += gain;
       state.stats.totalClicks += 1;
@@ -1689,6 +1733,7 @@
         }
 
         spawnClickRipple(x, y);
+        if (state.skins.equipped === 'midnight_2027') spawnFireworks(x, y);
         spawnFloatingNumber(`+${formatNumber(gain)}`, x + (Math.random() * 20 - 10), y - 12, 'click');
       }
 
@@ -1891,7 +1936,7 @@
       if (titleEl && titleEl.textContent !== titleText) titleEl.textContent = titleText;
       const costEl = card.querySelector('[data-upgrade-cost]');
       if (costEl) {
-        costEl.textContent = costText;
+        if (costEl.textContent !== costText) costEl.textContent = costText;
         costEl.className = `rounded-lg px-2 py-0.5 text-xs font-bold sm:text-sm ${affordable ? 'bg-amber-400/15 text-amber-300' : 'text-purple-200/60'}`;
       }
       const ownedEl = card.querySelector('[data-upgrade-owned]');
@@ -1903,6 +1948,7 @@
     function renderUpgradesList() {
       const listEl = document.getElementById('upgradesList');
       if (!listEl) return;
+      if (listEl.querySelector('[data-upgrade-id]')) { renderUpgradeAffordability(); return; }
       listEl.innerHTML = '';
       upgradeCardCache.clear();
       for (const def of UPGRADE_DEFS) {
@@ -1950,7 +1996,7 @@
           (def.unlockType === 'golden' && state.goldenVenuses >= def.cost) ||
           (def.unlockType === 'stars' && state.starPoints >= def.cost)
         );
-        const costLabel = def.unlockType === 'golden' ? `✦ ${def.cost}` : def.unlockType === 'stars' ? `${def.cost} ★` : 'Secret';
+        const costLabel = def.unlockType === 'golden' ? `✦ ${def.cost}` : def.unlockType === 'stars' ? `${def.cost} ★` : def.unlockType === 'event' ? 'New Year' : 'Secret';
 
         const row = document.createElement('div');
         row.className = `flex items-center justify-between gap-4 rounded-2xl border p-4 ${
@@ -2393,6 +2439,8 @@
     renderUI();
     scheduleNextGoldenVenus();
     startLoops();
+    checkNewYearSkin();
+    window.setInterval(checkNewYearSkin, 30000);
     initSupabaseSession();
   </script>
 </body>
