@@ -1,0 +1,39 @@
+name: Build Android app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up the app project
+        run: |
+          mkdir -p mobile/www mobile/assets
+          cp Venus.png mobile/assets/logo.png
+          cd mobile
+          echo '<!doctype html><title>Venus</title>' > www/index.html
+          echo '{"appId":"online.venusspaces.app","appName":"Venus","webDir":"www","server":{"url":"https://venus-spaces.online"}}' > capacitor.config.json
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install -D @capacitor/assets
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#141122' --splashBackgroundColor '#141122'
+      - name: Build APK
+        run: |
+          cd mobile/android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Venus.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Venus-Android
+          path: Venus.apk
+          if-no-files-found: error

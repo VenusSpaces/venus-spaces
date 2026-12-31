@@ -1,0 +1,30 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - run: npm install -g pake-cli@3.23.0
+      - name: Make the Mac icon
+        run: |
+          mkdir venus.iconset
+          for size in 16 32 128 256 512; do
+            sips -z $size $size Venus.png --out venus.iconset/icon_${size}x${size}.png
+            sips -z $((size*2)) $((size*2)) Venus.png --out venus.iconset/icon_${size}x${size}@2x.png
+          done
+          iconutil -c icns venus.iconset -o Venus.icns
+      - name: Build
+        run: pake https://venus-spaces.online --name Venus --title Venus --icon ./Venus.icns --width 1200 --height 780 --multi-arch --inject "./app/venus-app.css,./app/venus-app.js,./app/venus-mac.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Venus-macOS
+          path: "*.dmg"
+          if-no-files-found: error

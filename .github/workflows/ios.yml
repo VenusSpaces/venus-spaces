@@ -1,0 +1,54 @@
+name: Build iOS app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up the app project
+        run: |
+          mkdir -p mobile/www mobile/assets
+          cp Venus.png mobile/assets/logo.png
+          cd mobile
+          echo '<!doctype html><title>Venus</title>' > www/index.html
+          echo '{"appId":"online.venusspaces.app","appName":"Venus","webDir":"www","server":{"url":"https://venus-spaces.online"}}' > capacitor.config.json
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
+          npm install -D @capacitor/assets
+          npx cap add ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#141122' --splashBackgroundColor '#141122'
+      - name: Add the Venus look
+        run: |
+          cd mobile/ios/App/App
+          cat >> AppDelegate.swift <<'SWIFT'
+
+          class VenusViewController: CAPBridgeViewController {
+              override func capacitorDidLoad() {
+                  let js = "var s=document.createElement('script');s.src='/app/venus-ios.js';document.head.appendChild(s);"
+                  let script = WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+                  webView?.configuration.userContentController.addUserScript(script)
+                  webView?.allowsBackForwardNavigationGestures = true
+              }
+          }
+          SWIFT
+          sed -i '' 's/^import Capacitor$/import Capacitor\nimport WebKit/' AppDelegate.swift
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="VenusViewController" customModule="App" customModuleProvider="target"/' Base.lproj/Main.storyboard
+          grep -q VenusViewController Base.lproj/Main.storyboard
+      - name: Build unsigned IPA
+        run: |
+          cd mobile/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r "$GITHUB_WORKSPACE/Venus.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Venus-iOS
+          path: Venus.ipa
+          if-no-files-found: error
