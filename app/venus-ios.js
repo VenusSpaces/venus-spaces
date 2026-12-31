@@ -129,9 +129,10 @@
   apply();
 })();
 
-// Liquid glass look
+// Liquid glass look, iOS / iPadOS 26 and up only.
+// The web view doesn't report a reliable OS version, but WebGPU arrived with 26.
 (function () {
-  if (!document.getElementById('vsTabs')) return;
+  if (!document.getElementById('vsTabs') || !navigator.gpu) return;
   var css = document.createElement('style');
   css.textContent = [
     '#vsTabs,#vsSheet,header .nav{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(28,23,48,.45)!important;-webkit-backdrop-filter:blur(22px) saturate(1.9)!important;backdrop-filter:blur(22px) saturate(1.9)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.08),0 12px 36px rgba(0,0,0,.4)!important}',

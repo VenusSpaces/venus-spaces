@@ -15,10 +15,15 @@
       var d = icons[el.textContent.trim()];
       if (d) el.insertAdjacentHTML('afterbegin', '<svg class="vs-icon" viewBox="0 0 24 24"><path d="' + d + '"/></svg>');
     });
+    // Liquid glass on macOS 26 and up only. The OS version in the user agent is frozen,
+    // but WebGPU is only on from macOS 26.
+    var liquid = !!navigator.gpu;
     var glass = 'background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(28,23,48,.45)!important;-webkit-backdrop-filter:blur(22px) saturate(1.9)!important;backdrop-filter:blur(22px) saturate(1.9)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 12px 36px rgba(0,0,0,.4)!important';
     var css = document.createElement('style');
-    css.textContent = [
-      '.vs-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+    var icon = '.vs-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}' +
+      'header .nav-links>a,header .nav-links>button{display:flex;align-items:center;gap:12px}' +
+      'header .nav-links>#themeBtn{display:none}';
+    css.textContent = icon + (!liquid ? '' : [
       'header .nav-links>*{display:flex!important;align-items:center;gap:12px;border-color:transparent!important;border-radius:99px!important;background:transparent;transition:transform .2s cubic-bezier(.3,1.8,.5,1),background .2s}',
       'header .nav-links>*:hover{background:rgba(255,255,255,.08)}',
       'header .nav-links>*:active{transform:scale(1.05)}',
@@ -31,7 +36,7 @@
       'header > .nav{' + glass + ';border-radius:26px!important}',
       '}',
       'body.light header > .nav,body.light #vsSettings{background:rgba(255,255,255,.65)!important;color:#141122}'
-    ].join('');
+    ].join(''));
     document.head.appendChild(css);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
