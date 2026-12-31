@@ -51,7 +51,7 @@
     ['/', 'Home', 'M3 11l9-8 9 8M5 10v10h14V10'],
     ['/videos/', 'Videos', 'M3 5h18v14H3zM10 9l5 3-5 3z'],
     ['/games/', 'Games', 'M7 8h10a5 5 0 010 10c-2 0-2-2-5-2s-3 2-5 2A5 5 0 017 8zM7 11v4M5 13h4M16 12h.01M18 14h.01'],
-    ['/socials/', 'Socials', 'M4 5h16v11H9l-5 4z'],
+    ['/community/', 'Community', 'M4 5h16v11H9l-5 4z'],
     ['/profile/', 'Profile', 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6']
   ];
   var bar = document.createElement('nav');
