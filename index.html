@@ -434,7 +434,7 @@
       <div class="nav-links">
         <a class="active" data-route="home" href="/">Home</a>
         <a data-route="videos" href="/videos/">Videos</a>
-        <a data-route="socials" href="/socials/">Socials</a>
+        <a data-route="socials" href="/community/">Community</a>
         <a data-route="games" href="/games/">Games</a>
         <a data-route="profile" href="/profile/">Profile</a>
         <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
@@ -446,26 +446,25 @@
 
   <main class="container">
     <section class="hero">
-      <div class="eyebrow">Venus Spaces • Live Build</div>
       <h1>Welcome to Venus Spaces</h1>
       <p>
-        Your home base for Venus Videos, socials, custom profiles, and web games.
+        Videos, games, profiles and a Discord. All in one purple place.
       </p>
       <div class="hero-actions">
         <a class="btn-grad" data-route="videos" href="/videos/">Explore Videos</a>
-        <a class="btn-ghost" data-route="socials" href="/socials/">Venus Socials</a>
+        <a class="btn-ghost" data-route="socials" href="/community/">Community</a>
         <a class="btn-ghost" data-route="games" href="/games/">Venus Games</a>
         <a class="btn-ghost" data-route="profile" href="/profile/">My Profile</a>
       </div>
     </section>
 
-    <div class="section-title">Explore Venus</div>
+    <div class="section-title">What's here</div>
 
     <section class="grid">
       <article class="card">
         <span class="tag">Live</span>
         <h3>Venus Videos</h3>
-        <p>Browse featured uploads, @VenusSpaces releases, and member clips.</p>
+        <p>Videos from us and from members.</p>
         <div class="card-footer">
           <a data-route="videos" href="/videos/">Open Videos →</a>
         </div>
@@ -474,7 +473,7 @@
       <article class="card">
         <span class="tag">Live</span>
         <h3>Member Profiles</h3>
-        <p>Sign in, customize your @username, and manage your Venus account.</p>
+        <p>Make an account and pick your @username.</p>
         <div class="card-footer">
           <a data-route="profile" href="/profile/">Open Profile →</a>
         </div>
@@ -482,21 +481,39 @@
 
       <article class="card">
         <span class="tag">Open</span>
-        <h3>Socials &amp; Discord</h3>
-        <p>Jump into the Venus Discord server, YouTube channel, and community spaces.</p>
+        <h3>Community</h3>
+        <p>Post, vote and reply in our own community.</p>
         <div class="card-footer">
-          <a data-route="socials" href="/socials/">Visit Socials →</a>
+          <a data-route="socials" href="/community/">Visit Community →</a>
         </div>
       </article>
 
       <article class="card">
         <span class="tag">Live</span>
         <h3>Venus Games</h3>
-        <p>Play Venus Clicker and browse web games across the Venus hub.</p>
+        <p>Venus Clicker, plus some other games to waste time on.</p>
         <div class="card-footer">
           <a data-route="games" href="/games/">Open Games →</a>
         </div>
       </article>
+    
+      <article class="card">
+        <span class="tag">New</span>
+        <h3>Venus Draw</h3>
+        <p>Doodle something and put it in the gallery.</p>
+        <div class="card-footer">
+          <a href="/draw/">Start Drawing →</a>
+        </div>
+      </article>
+    </section>
+  
+    <section style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;margin:28px 0;padding:32px;border-radius:18px;background:var(--bg-card);border:1px solid var(--border)">
+      <div style="max-width:520px">
+        <h2 style="font-size:1.8rem;line-height:1.2;margin-bottom:10px">Come hang out on Discord</h2>
+        <p style="color:var(--muted);margin-bottom:18px">Voice calls, memes and first dibs on Venus news.</p>
+        <a class="btn-grad" href="https://discord.gg/zBH95hVEsY" target="_blank" rel="noopener noreferrer">Join the Discord ↗</a>
+      </div>
+      <img src="/Venus.png" alt="" width="130" height="130" style="border-radius:26px;margin:0 auto">
     </section>
   </main>
 
@@ -534,7 +551,7 @@
     const ROUTES = {
       home: "/",
       videos: "/videos/",
-      socials: "/socials/",
+      socials: "/community/",
       games: "/games/",
       profile: "/profile/"
     };
