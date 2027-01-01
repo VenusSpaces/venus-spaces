@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venus Mod</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/Venus.png" />
+  <style>
+    :root {
+      --bg: #0b0a12;
+      --bg-panel: rgba(20, 17, 34, 0.86);
+      --bg-card: rgba(25, 21, 43, 0.9);
+      --border: rgba(167, 139, 250, 0.22);
+      --text: #f4f1ff;
+      --muted: #a69ec4;
+      --accent-1: #c084fc;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --success: #34d399;
+    }
+
+    body.light {
+      --bg: #f6f4ff;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --border: rgba(109, 40, 217, 0.18);
+      --text: #181326;
+      --muted: #5c5475;
+      --accent-1: #9333ea;
+      --accent-2: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.16), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1040px, 92vw);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 20px 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a,
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .btn-ghost:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.12);
+    }
+
+    .nav-links a.active {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.16);
+    }
+
+    .auth-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(192, 132, 252, 0.15);
+      border: 1px solid var(--border);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .user-pill:hover {
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.25);
+    }
+
+    .btn-grad {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-grad:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-grad:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hero {
+      padding: 46px 0 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 48%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 26px 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .section-head span {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      padding-bottom: 56px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.14);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    dialog.auth-dialog {
+      margin: auto;
+      width: min(410px, 92vw);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0;
+      background: #141122;
+      color: #f4f1ff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    dialog.auth-dialog::backdrop {
+      background: rgba(6, 5, 12, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-color: var(--accent-1);
+      background: rgba(192, 132, 252, 0.18);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #d6cff0;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+  
+    /* Community themes */
+    body[data-theme="midnight"] { --accent-1:#38bdf8 !important; --accent-2:#6366f1; }
+    body[data-theme="cheese"] { --accent-1:#fbbf24 !important; --accent-2:#f97316; }
+    body[data-theme="forest"] { --accent-1:#4ade80 !important; --accent-2:#14b8a6; }
+    body[data-theme="sunset"] { --accent-1:#fb7185 !important; --accent-2:#f59e0b; }
+    body[data-theme="midnight"]:not(.light) { --bg:#050a18; --bg-panel:rgba(10,20,44,.88); --bg-card:rgba(13,26,54,.92); --border:rgba(56,189,248,.22); background-image:none; }
+    body[data-theme="cheese"]:not(.light) { --bg:#141005; --bg-panel:rgba(38,30,10,.9); --bg-card:rgba(46,36,12,.92); --border:rgba(251,191,36,.25); background-image:none; }
+    body[data-theme="forest"]:not(.light) { --bg:#06120c; --bg-panel:rgba(12,34,23,.9); --bg-card:rgba(15,42,28,.92); --border:rgba(74,222,128,.22); background-image:none; }
+    body[data-theme="sunset"]:not(.light) { --bg:#170a10; --bg-panel:rgba(42,16,28,.9); --bg-card:rgba(52,20,33,.92); --border:rgba(251,113,133,.25); background-image:none; }
+    body.light[data-theme="midnight"] { --accent-1:#0369a1 !important; }
+    body.light[data-theme="cheese"] { --accent-1:#b45309 !important; }
+    body.light[data-theme="forest"] { --accent-1:#15803d !important; }
+    body.light[data-theme="sunset"] { --accent-1:#be123c !important; }
+
+    .layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:18px; align-items:start; padding-bottom:40px; }
+    @media (max-width:760px) { .layout { grid-template-columns:minmax(0,1fr); } }
+    .side { display:grid; gap:14px; }
+    .box { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:14px; }
+    .box h2 { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; }
+    .side a, .chan { display:block; width:100%; text-align:left; padding:7px 10px; border-radius:10px; border:0; background:none; color:var(--text); font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+    .side a:hover, .chan:hover, .chan.on { background:color-mix(in srgb, var(--accent-1) 18%, transparent); }
+    .side ol { padding-left:18px; font-size:.85rem; color:var(--muted); }
+    .swatches { display:flex; gap:8px; flex-wrap:wrap; }
+    .swatch { width:30px; height:30px; border-radius:50%; border:2px solid var(--border); cursor:pointer; }
+    .swatch.on { border-color:var(--text); box-shadow:0 0 0 2px var(--accent-1); }
+    .feed { display:grid; gap:12px; }
+    .feed textarea, .composer textarea { width:100%; resize:vertical; min-height:56px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(127,127,127,.1); color:var(--text); font:inherit; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .row select { padding:7px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; }
+    .row .grow { flex:1; }
+    .post .meta { font-size:.82rem; color:var(--muted); margin-bottom:6px; }
+    .post .meta a { color:var(--text); font-weight:700; text-decoration:none; }
+    .post .body { white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:10px; }
+    .act { border:1px solid var(--border); background:none; color:var(--muted); border-radius:99px; padding:3px 11px; font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
+    .act:hover, .act.on { color:var(--accent-1); border-color:var(--accent-1); }
+    .replies { margin-top:10px; padding-left:14px; border-left:2px solid var(--border); display:grid; gap:10px; }
+    body[data-theme] .btn-grad { background:linear-gradient(135deg, var(--accent-1), var(--accent-2)); }
+    body[data-theme] h1 { background:none; color:var(--accent-1); -webkit-text-fill-color:var(--accent-1); }
+    body[data-theme] .nav-links a.active, body[data-theme] .nav-links a:hover, body[data-theme] .user-pill { border-color:var(--accent-1); background:color-mix(in srgb, var(--accent-1) 18%, transparent); }
+    .row select { appearance:none; -webkit-appearance:none; min-width:150px; padding-right:32px; color-scheme:dark; background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center; }
+    body.light .row select { color-scheme:light; }
+    .row select option { background:var(--bg); color:var(--text); }
+    body:has(#vsSettings) .layout { padding-top:20px; }
+    .modgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:10px; }
+    .modgrid .body { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0 10px; }
+    .modgrid img, .modgrid iframe { width:100%; border:0; border-radius:10px; background:#fff; }
+    .modgrid img { aspect-ratio:4/3; }
+    .modgrid iframe { aspect-ratio:16/9; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <nav class="nav">
+      <a class="brand" href="/">
+        <span class="brand-badge">V</span>
+        <span>Venus</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/videos/">Videos</a>
+        <a href="/community/">Community</a>
+        <a href="/games/">Games</a>
+        <a href="/profile/">Profile</a>
+        <button type="button" class="btn-ghost" id="themeBtn">Light Mode</button>
+      </div>
+
+      <div class="auth-slot" id="authSlot"></div>
+    </nav>
+  </header>
+
+  <main class="container" style="padding:20px 0 40px">
+    <h1>Mod page</h1>
+    <p id="modNote">Checking...</p>
+    <div id="modArea" hidden style="display:grid;gap:28px">
+      <div class="row"><button type="button" class="act" id="modRefresh">Refresh</button></div>
+      <section class="box" id="modAdmin" hidden>
+        <h2>Mods</h2>
+        <form class="row" id="modForm" style="margin:10px 0">
+          <input id="modName" required placeholder="username" aria-label="Username" autocomplete="off" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(127,127,127,.1);color:var(--text);font:inherit">
+          <button type="submit" class="btn-grad">Make mod</button>
+        </form>
+        <div class="status" id="modStatus" aria-live="polite"></div>
+        <div id="modList" style="display:grid;gap:8px"></div>
+      </section>
+      <section><h2>Videos waiting</h2><div class="modgrid" id="modVideos"></div></section>
+      <section><h2>Drawings waiting</h2><div class="modgrid" id="modDrawings"></div></section>
+      <section><h2>Reported posts</h2><div class="modgrid" id="modReported"></div></section>
+      <section><h2>Latest posts and replies</h2><div class="modgrid" id="modPosts"></div></section>
+    </div>
+  </main>
+
+  <dialog class="auth-dialog" id="authDialog">
+    <div class="modal-head">
+      <h2 style="font-size: 1.05rem;">Venus Account</h2>
+      <button type="button" class="btn-ghost" id="closeAuthBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabSignin">Sign In</button>
+        <button type="button" class="tab-btn" id="tabSignup">Create Account</button>
+      </div>
+
+      <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn-grad" id="authSubmitBtn">Sign In</button>
+        <div class="status" id="authStatus" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="auth-dialog" id="usernameDialog">
+    <div class="modal-head">
+      <h2 style="font-size: 1.05rem;">Set Username</h2>
+      <button type="button" class="btn-ghost" id="closeUsernameBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <form id="usernameForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="usernameInput">Username</label>
+          <input id="usernameInput" type="text" required minlength="2" maxlength="24" placeholder="e.g. venus_fan" />
+        </div>
+        <button type="submit" class="btn-grad" id="saveUsernameBtn">Save Username</button>
+        <div class="status" id="usernameStatus" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://vmuaqapaaoqiotsccvab.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oAgHFaTxghqI0rMNJ6m4fg_74Hhu2XT";
+
+    const isConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.trim().length > 0;
+
+    const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      themeBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
+    });
+
+    const authSlot = document.getElementById("authSlot");
+    const authDialog = document.getElementById("authDialog");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const tabSignin = document.getElementById("tabSignin");
+    const tabSignup = document.getElementById("tabSignup");
+    const authForm = document.getElementById("authForm");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authStatus = document.getElementById("authStatus");
+
+    const usernameDialog = document.getElementById("usernameDialog");
+    const closeUsernameBtn = document.getElementById("closeUsernameBtn");
+    const usernameForm = document.getElementById("usernameForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const saveUsernameBtn = document.getElementById("saveUsernameBtn");
+    const usernameStatus = document.getElementById("usernameStatus");
+
+    let mode = "signin";
+    let currentUser = null;
+    let currentUsername = "";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      tabSignin.classList.toggle("active", mode === "signin");
+      tabSignup.classList.toggle("active", mode === "signup");
+      authSubmitBtn.textContent = mode === "signin" ? "Sign In" : "Create Account";
+      authStatus.textContent = "";
+      authStatus.classList.remove("error");
+    }
+
+    tabSignin.addEventListener("click", () => setMode("signin"));
+    tabSignup.addEventListener("click", () => setMode("signup"));
+    closeAuthBtn.addEventListener("click", () => authDialog.close());
+    authDialog.addEventListener("click", (e) => {
+      if (e.target === authDialog) authDialog.close();
+    });
+
+    closeUsernameBtn.addEventListener("click", () => usernameDialog.close());
+    usernameDialog.addEventListener("click", (e) => {
+      if (e.target === usernameDialog) usernameDialog.close();
+    });
+
+    function openAuthModal(initialMode = "signin") {
+      setMode(initialMode);
+      authDialog.showModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function fetchUsername(userId) {
+      if (!supabase || !userId) return "";
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) return "";
+      return data?.username || "";
+    }
+
+    function renderLoggedOut() {
+      authSlot.innerHTML = `
+        <button type="button" class="btn-ghost" id="openSigninBtn">Sign In</button>
+        <button type="button" class="btn-grad" id="openSignupBtn">Sign Up</button>
+      `;
+      document.getElementById("openSigninBtn").addEventListener("click", () => openAuthModal("signin"));
+      document.getElementById("openSignupBtn").addEventListener("click", () => openAuthModal("signup"));
+    }
+
+    async function renderLoggedIn(user) {
+      currentUser = user;
+      currentUsername = await fetchUsername(user.id);
+      const fallback = user.email ? user.email.split("@")[0] : "Member";
+      const label = currentUsername || fallback;
+      const safeLabel = escapeHtml(label);
+
+      authSlot.innerHTML = `
+        <a class="user-pill" href="/profile/" title="Open profile">@${safeLabel}</a>
+        <button type="button" class="btn-ghost" id="setUsernameBtn">Set Username</button>
+        <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
+      `;
+
+      document.getElementById("setUsernameBtn").addEventListener("click", () => {
+        usernameInput.value = currentUsername || "";
+        usernameStatus.textContent = "";
+        usernameStatus.classList.remove("error");
+        usernameDialog.showModal();
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (supabase) await supabase.auth.signOut();
+        currentUser = null;
+        currentUsername = "";
+    renderLoggedOut();
+      });
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) {
+        authStatus.textContent = "Add your SUPABASE_URL first to connect live sign-in.";
+        authStatus.classList.add("error");
+        return;
+      }
+
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+
+      authStatus.classList.remove("error");
+      authSubmitBtn.disabled = true;
+      authStatus.textContent = mode === "signin" ? "Signing in..." : "Creating account...";
+
+      try {
+        if (mode === "signin") {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          authDialog.close();
+          if (data.user) await renderLoggedIn(data.user);
+        } else {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: "https://venus-spaces.online/videos/"
+            }
+          });
+          if (error) throw error;
+          if (data.session?.user) {
+            authDialog.close();
+            await renderLoggedIn(data.session.user);
+          } else {
+            authStatus.textContent = "Account created! Check your email to confirm.";
+          }
+        }
+      } catch (err) {
+        authStatus.textContent = err.message || "Authentication failed.";
+        authStatus.classList.add("error");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    usernameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase || !currentUser) return;
+
+      const cleaned = usernameInput.value.trim();
+      if (!cleaned) return;
+
+      usernameStatus.classList.remove("error");
+      saveUsernameBtn.disabled = true;
+      usernameStatus.textContent = "Saving...";
+
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .upsert({
+            id: currentUser.id,
+            username: cleaned,
+            updated_at: new Date().toISOString()
+          });
+
+        if (error) throw error;
+
+        currentUsername = cleaned;
+        usernameDialog.close();
+        await renderLoggedIn(currentUser);
+      } catch (err) {
+        usernameStatus.textContent = err.message.includes("duplicate")
+          ? "That username is already taken."
+          : (err.message || "Could not save username.");
+        usernameStatus.classList.add("error");
+      } finally {
+        saveUsernameBtn.disabled = false;
+      }
+    });
+
+
+    // Venus Mod. The database checks who's a mod; this page is only the buttons.
+    const note = document.getElementById("modNote");
+    const area = document.getElementById("modArea");
+    let loadNumber = 0;
+
+    function make(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function button(label, action, confirm) {
+      const b = make("button", "act", label);
+      b.type = "button";
+      let armed = !confirm;
+      b.addEventListener("click", async () => {
+        if (!armed) {
+          armed = true;
+          b.textContent = "Sure?";
+          setTimeout(() => { armed = false; b.textContent = label; }, 3000);
+          return;
+        }
+        b.disabled = true;
+        const { error } = await action();
+        if (error && error.code !== "23505") { b.textContent = "Failed"; note.textContent = error.message; note.hidden = false; return; }
+        loadMod();
+      });
+      return b;
+    }
+
+    const approve = (table, id) => button("Approve", () => supabase.from(table).update({ approved: true }).eq("id", id));
+    const remove = (table, id) => button("Delete", () => supabase.from(table).delete().eq("id", id), true);
+
+    function fill(id, result, build) {
+      const box = document.getElementById(id);
+      if (result.error) { box.textContent = result.error.message; return; }
+      box.replaceChildren(...result.data.map((item) => {
+        const card = make("article", "box");
+        const row = make("div", "row");
+        build(item, card, row);
+        card.append(row);
+        return card;
+      }));
+      if (!result.data.length) box.textContent = "Nothing here. Nice.";
+    }
+
+    async function loadMods() {
+      const admin = (await supabase.rpc("is_admin")).data === true;
+      document.getElementById("modAdmin").hidden = !admin;
+      if (!admin) return;
+      const { data } = await supabase.rpc("list_mods");
+      document.getElementById("modList").replaceChildren(...(data || []).map((m) => {
+        const row = make("div", "row");
+        row.append(make("strong", "", m.username ? "@" + m.username : "(no username)"));
+        if (m.admin) row.append(make("span", "", "admin 👑"));
+        else if (m.username) row.append(button("Remove", () => supabase.rpc("set_mod", { name: m.username, make: false }), true));
+        return row;
+      }));
+    }
+
+    document.getElementById("modForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("modName");
+      const status = document.getElementById("modStatus");
+      const { error } = await supabase.rpc("set_mod", { name: input.value, make: true });
+      status.textContent = error ? error.message : "Done! They're a mod now.";
+      status.classList.toggle("error", !!error);
+      if (!error) { input.value = ""; loadMods(); }
+    });
+
+    async function loadMod() {
+      if (!supabase) return;
+      const mine = ++loadNumber;
+      const { data: session } = await supabase.auth.getSession();
+      const user = session.session?.user;
+      const mod = user ? (await supabase.rpc("is_mod")).data === true : false;
+      if (mine !== loadNumber) return;
+      area.hidden = !mod;
+      note.hidden = mod;
+      if (!mod) {
+        note.textContent = user ? "This page is for moderators only." : "Sign in with your mod account.";
+        return;
+      }
+      loadMods();
+      const posts = () => supabase.from("posts").select("*").order("created_at", { ascending: false }).limit(30);
+      const [videos, drawings, reported, latest] = await Promise.all([
+        supabase.from("videos").select("*").eq("approved", false).order("created_at").limit(30),
+        supabase.from("drawings").select("*").eq("approved", false).order("created_at").limit(30),
+        posts().gt("reports", 0),
+        posts()
+      ]);
+      const ids = [...new Set([videos, drawings, reported, latest].flatMap((r) => (r.data || []).map((x) => x.user_id)))];
+      const people = ids.length ? await supabase.from("profiles").select("id, username").in("id", ids) : { data: [] };
+      const names = new Map((people.data || []).map((p) => [p.id, p.username]));
+      if (mine !== loadNumber) return;
+      const by = (item) => "@" + (names.get(item.user_id) || "member");
+
+      fill("modVideos", videos, (v, card, row) => {
+        const frame = make("iframe");
+        frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.youtube_id);
+        frame.title = v.title;
+        frame.allowFullscreen = true;
+        card.append(frame, make("div", "body", v.title + " by " + by(v)));
+        row.append(approve("videos", v.id), remove("videos", v.id));
+      });
+      fill("modDrawings", drawings, (d, card, row) => {
+        const img = make("img");
+        img.src = d.image;
+        img.alt = d.title;
+        card.append(img, make("div", "body", d.title + " by " + by(d)));
+        row.append(approve("drawings", d.id), remove("drawings", d.id));
+      });
+      const post = (p, card, row) => {
+        const about = by(p) + " in #" + p.channel + (p.parent_id ? " (reply)" : "") + (p.reports ? " · " + p.reports + " report(s)" : "");
+        card.append(make("strong", "", about), make("div", "body", p.body));
+        if (p.reports) {
+          row.append(button("Keep", async () => {
+            const cleared = await supabase.from("reports").delete().eq("post_id", p.id);
+            return cleared.error ? cleared : supabase.from("posts").update({ reports: 0 }).eq("id", p.id);
+          }));
+        }
+        row.append(remove("posts", p.id), button("Ban user", () => supabase.from("banned").insert({ user_id: p.user_id }), true));
+      };
+      fill("modReported", reported, post);
+      fill("modPosts", latest, post);
+    }
+    document.getElementById("modRefresh").addEventListener("click", loadMod);
+
+    renderLoggedOut();
+
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) await renderLoggedIn(data.session.user);
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) await renderLoggedIn(session.user);
+        else {
+          currentUser = null;
+          currentUsername = "";
+          renderLoggedOut();
+        }
+      });
+    }
+
+    // Load after sign-in is restored, and again when it changes
+    if (supabase) supabase.auth.onAuthStateChange(() => setTimeout(loadMod, 0));
+  </script>
+</body>
+</html>

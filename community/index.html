@@ -442,6 +442,7 @@
         <a href="https://discord.gg/zBH95hVEsY" target="_blank" rel="noopener noreferrer">Discord</a>
         <a href="https://www.youtube.com/@VenusSpaces" target="_blank" rel="noopener noreferrer">YouTube</a>
         <a href="/draw/">Venus Draw</a>
+        <a href="/mod/" id="modLink" style="display:none">🛡️ Mod page</a>
       </div>
       <div class="box"><h2>Rules</h2><ol><li>Be nice.</li><li>No spam.</li><li>Nothing illegal or NSFW.</li><li>Don't share private info.</li></ol></div>
     </aside>
@@ -904,6 +905,7 @@
       if (!supabase) return;
       const mine = ++loadNumber;
       const user = await signedInUser();
+      supabase.rpc("is_mod").then(({ data }) => document.getElementById("modLink").style.display = data === true ? "block" : "none");
       let query = supabase.from("posts").select("*").is("parent_id", null);
       if (channel !== "all") query = query.eq("channel", channel);
       const { data, error } = await query.order(sort, { ascending: false }).limit(50);
